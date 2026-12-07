@@ -57,6 +57,9 @@
       <a href="#contacts">Контакты</a>
     </nav>
     <a class="hdr-phone" href="tel:+79372253578"><span>+7 (937) 225-35-78</span><small>Заказ и наличие</small></a>
+    <button class="acc-btn" id="accBtn" aria-label="Войти в личный кабинет">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5"/></svg><b></b>
+    </button>
     <button class="cart-btn" id="cartBtn" aria-label="Корзина">
       <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
       <b id="cartCount" hidden>0</b>
@@ -68,51 +71,71 @@
 </header>
 
 <main>
-<!-- ГЛАВНЫЙ ЭКРАН -->
+<!-- ГЛАВНЫЙ ЭКРАН: СЛАЙДЕР С АКТУАЛЬНЫМИ ПРЕДЛОЖЕНИЯМИ
+     Чтобы добавить слайд: скопируйте блок <article class="slide">…</article>,
+     замените картинку, тег, заголовок, текст и раздел в data-goto,
+     и добавьте кнопку в .s-tabs ниже. -->
 <section class="hero band">
   <div class="wrap hero-grid">
-    <div class="hero-head">
-      <h1>Свежие раки и&nbsp;морепродукты в&nbsp;Саратове</h1>
-      <div class="hero-side">
-        <p>Охлаждённая форель из Карелии, икра, деликатесы и полуфабрикаты. Доставим по Саратову или соберём к самовывозу.</p>
-        <div class="hero-cta">
-          <a href="#showcase" class="btn btn-red">Смотреть каталог</a>
-          <a href="#crayfish" class="btn btn-line">Заказать раков</a>
+    <div class="slider" id="slider" aria-roledescription="карусель" aria-label="Актуальные предложения">
+      <div class="slides" id="slides" tabindex="0">
+      <article class="slide" role="group" aria-roledescription="слайд" aria-label="1 из 5: Раки и морепродукты" style="--pos:50% 55%">
+        <picture><source media="(max-width:760px)" srcset="img/slide-seafood-m.webp"><img src="img/slide-seafood.webp" alt="Крабы, креветки, икра, форель, мидии и пельмени на витрине" fetchpriority="high"></picture>
+        <div class="slide-txt">
+          <span class="tag tag-white">Раковар64</span>
+          <h1>Свежие раки и&nbsp;морепродукты в&nbsp;Саратове</h1>
+          <p>Охлаждённая форель из Карелии, икра, крабы, креветки и полуфабрикаты. Доставим по городу или соберём к самовывозу.</p>
+          <a href="#catalog" class="btn btn-red">Смотреть каталог</a>
         </div>
+      </article>
+      <article class="slide" role="group" aria-roledescription="слайд" aria-label="2 из 5: Акции на раков" style="--pos:72% 50%">
+        <picture><source media="(max-width:760px)" srcset="img/slide-raki-m.webp"><img src="img/slide-raki.webp" alt="Варёные раки в вёдрах и живые раки" loading="lazy"></picture>
+        <div class="slide-txt">
+          <span class="tag tag-red">Акция</span>
+          <h2>Новые акции на&nbsp;раков</h2>
+          <p>Закажите варку со специями к нужному времени или заберите своих раков живыми.</p>
+          <button class="btn btn-red" data-goto="Раки">Заказать раков</button>
+        </div>
+      </article>
+      <article class="slide" role="group" aria-roledescription="слайд" aria-label="3 из 5: Готовые салаты" style="--pos:65% 50%">
+        <picture><source media="(max-width:760px)" srcset="img/slide-salads-m.webp"><img src="img/slide-salads.webp" alt="Готовые слоёные салаты на витрине" loading="lazy"></picture>
+        <div class="slide-txt">
+          <span class="tag tag-green">Новинка</span>
+          <h2>Готовые салаты</h2>
+          <p>По вашим многочисленным пожеланиям в ассортименте появились салаты: «Сельдь под шубой», «Царская шуба», «Оливье», «Морская жемчужина» и другие.</p>
+          <button class="btn btn-red" data-goto="Салаты">Попробовать новинку</button>
+        </div>
+      </article>
+      <article class="slide" role="group" aria-roledescription="слайд" aria-label="4 из 5: Экзотические фрукты" style="--pos:62% 50%">
+        <picture><source media="(max-width:760px)" srcset="img/slide-fruits-m.webp"><img src="img/slide-fruits.webp" alt="Ананасы, драгонфрут, гранаты, маракуйя и клюква" loading="lazy"></picture>
+        <div class="slide-txt">
+          <span class="tag tag-green">Новинка</span>
+          <h2>Экзотические фрукты</h2>
+          <p>Драгонфрут, маракуйя, манго, гранаты и ананасы Дель Монте Голд уже на витрине.</p>
+          <button class="btn btn-red" data-goto="Свежие фрукты и ягоды">Перейти в раздел</button>
+        </div>
+      </article>
+      <article class="slide" role="group" aria-roledescription="слайд" aria-label="5 из 5: Форель из Карелии" style="--pos:70% 50%">
+        <picture><source media="(max-width:760px)" srcset="img/slide-trout-m.webp"><img src="img/slide-trout.webp" alt="Охлаждённая форель, филе и стейки" loading="lazy"></picture>
+        <div class="slide-txt">
+          <span class="tag tag-ice">Предзаказ</span>
+          <h2>Охлаждённая форель из&nbsp;Карелии</h2>
+          <p>Тушки 2–2,5 кг и 3–6 кг. Разделаем на филе и стейки по вашему пожеланию.</p>
+          <button class="btn btn-red" data-goto="Охлажденная рыба">Оформить предзаказ</button>
+        </div>
+      </article>
+      </div>
+      <div class="s-arrows">
+        <button class="s-arrow" id="sPrev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="s-arrow" id="sNext" aria-label="Следующий слайд"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
-    <div class="hero-photo">
-      <img src="img/hero.webp" alt="Крабы, креветки, икра, форель, мидии и пельмени на витрине Раковара" fetchpriority="high">
-    </div>
+    <div class="s-tabs" id="sTabs"><button class="s-tab" data-i="0" aria-label="Слайд 1: Раки и морепродукты"><span>Раки и морепродукты</span><i></i></button><button class="s-tab" data-i="1" aria-label="Слайд 2: Акции на раков"><span>Акции на раков</span><i></i></button><button class="s-tab" data-i="2" aria-label="Слайд 3: Готовые салаты"><span>Готовые салаты</span><i></i></button><button class="s-tab" data-i="3" aria-label="Слайд 4: Экзотические фрукты"><span>Экзотические фрукты</span><i></i></button><button class="s-tab" data-i="4" aria-label="Слайд 5: Форель из Карелии"><span>Форель из Карелии</span><i></i></button></div>
     <div class="facts">
       <div class="fact"><b>5,0 <span class="stars">★★★★★</span></b><span>3440 отзывов на Яндекс Картах</span></div>
       <div class="fact"><b>от 200 ₽</b><span>доставка по Саратову, Энгельс — от 450 ₽</span></div>
       <div class="fact"><b>700+ товаров</b><span>рыба, морепродукты, икра, полуфабрикаты</span></div>
     </div>
-  </div>
-</section>
-
-<!-- ПРОМО -->
-<section class="band promo-band" id="crayfish">
-  <div class="wrap promo">
-    <article class="promo-card promo-red">
-      <div class="promo-txt">
-        <span class="tag">Раки</span>
-        <h2>Сварим или отдадим живыми</h2>
-        <p>Закажите варку со специями к нужному времени или заберите раков живыми.</p>
-        <button class="btn btn-white" data-goto="Раки">Выбрать раков</button>
-      </div>
-      <img src="img/promo-raki.webp" alt="Варёные и живые раки">
-    </article>
-    <article class="promo-card promo-ice">
-      <div class="promo-txt">
-        <span class="tag tag-blue">Предзаказ</span>
-        <h2>Охлаждённая форель из&nbsp;Карелии</h2>
-        <p>Тушки 2–2,5 кг и 3–6 кг. Разделаем на филе и стейки по вашему пожеланию.</p>
-        <button class="btn btn-ink" data-goto="Охлажденная рыба">Оформить предзаказ</button>
-      </div>
-      <img src="img/promo-trout.webp" alt="Охлаждённая форель, филе и стейки">
-    </article>
   </div>
 </section>
 
@@ -251,6 +274,7 @@
     </div>
     <form class="order" id="order" hidden novalidate>
       <button type="button" class="back" id="orderBack">← Назад к корзине</button>
+      <div class="order-login" id="orderLogin" hidden><span>Войдите, чтобы заказ сохранился в истории, а форма заполнилась сама</span><button type="button" class="link" id="orderLoginBtn">Войти</button></div>
       <label for="oName">Имя</label>
       <input id="oName" name="name" autocomplete="name" placeholder="Как к вам обращаться">
       <label for="oPhone">Телефон *</label>
@@ -276,6 +300,15 @@
       <p class="note">Откроется WhatsApp с готовым сообщением, останется нажать «Отправить». Или позвоните: <a href="tel:+79372253578"><b>+7 (937) 225-35-78</b></a></p>
     </form>
   </aside>
+</div>
+
+<!-- ЛИЧНЫЙ КАБИНЕТ -->
+<div class="acc" id="acc" hidden>
+  <div class="drawer-bg" data-acc-close></div>
+  <section class="acc-panel" role="dialog" aria-labelledby="accTitle">
+    <div class="drawer-head"><h3 id="accTitle">Личный кабинет</h3><button class="x" data-acc-close aria-label="Закрыть">×</button></div>
+    <div class="acc-body" id="accBody"></div>
+  </section>
 </div>
 
 <div class="toast" id="toast" hidden></div>

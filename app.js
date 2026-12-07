@@ -25,7 +25,7 @@ function finish(){
   const wait = Math.max(0, 900 - (performance.now() - t0));
   setTimeout(() => { pre.classList.add('done'); document.body.classList.remove('is-loading'); }, wait);
 }
-const heroImgs = [...document.querySelectorAll('.hero img, .promo img, .logo img')];
+const heroImgs = [...document.querySelectorAll('.slide:first-child img, .logo img')];
 let loaded = 0;
 const bump = () => { loaded++; target = Math.max(target, 15 + 75 * loaded / heroImgs.length); };
 heroImgs.forEach(i => i.complete ? bump() : (i.addEventListener('load', bump, {once:true}), i.addEventListener('error', bump, {once:true})));
@@ -83,6 +83,7 @@ function card(p){
     <div class="p-img">
       ${img ? `<img src="${esc(img)}" alt="${esc(p.t)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.img || 'img/logo.webp')}'">` : '<img class="noimg" src="img/logo.webp" alt="">'}
       ${isSale ? '<span class="badge">Акция</span>' : isNew ? '<span class="badge new">Новинка</span>' : ''}
+      <button class="fav${isFav(p.id) ? ' on' : ''}" data-fav aria-label="В избранное" aria-pressed="${isFav(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg></button>
     </div>
     <div class="p-body">
       <h3>${esc(p.t)}</h3>
@@ -134,6 +135,7 @@ $('#q').addEventListener('input', e => {
 $('#grid').addEventListener('click', e => {
   const el = e.target.closest('.p'); if (!el) return;
   const p = P.find(x => x.id === el.dataset.id);
+  if (e.target.closest('[data-fav]')) return toggleFav(p, e.target.closest('[data-fav]'));
   const vb = e.target.closest('[data-vi]');
   if (vb) {
     el.querySelectorAll('[data-vi]').forEach(b => b.setAttribute('aria-pressed', b === vb));
@@ -187,7 +189,7 @@ const showForm = on => { panel.classList.toggle('form-mode', on); $('#order').hi
 $('#cartBtn').addEventListener('click', () => { drawer.hidden = false; showForm(false); });
 drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) drawer.hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape') { drawer.hidden = true; mega.hidden = true; } });
-$('#checkout').addEventListener('click', () => { if (cart.length) showForm(true); });
+$('#checkout').addEventListener('click', () => { if (cart.length) { showForm(true); fillOrderForm(); } });
 $('#orderBack').addEventListener('click', () => showForm(false));
 const form = $('#order');
 const today = new Date(); const pad = n => String(n).padStart(2, '0');
@@ -212,6 +214,7 @@ form.addEventListener('submit', e => {
     how === 'Доставка' ? `Адрес: ${f.get('addr') || '—'}` : 'Адрес магазина: ул. Рабочая 114/44',
     `Когда: ${[date, f.get('time')].filter(Boolean).join(' ') || 'как можно скорее'}`,
     f.get('comment') ? `Комментарий: ${f.get('comment')}` : ''].filter(s => s !== null).join('\n');
+  saveOrder({how, addr: how === 'Доставка' ? (f.get('addr') || '') : 'Самовывоз, ул. Рабочая 114/44', when: [date, f.get('time')].filter(Boolean).join(' '), comment: f.get('comment') || '', name: f.get('name') || '', phone, items: cart.map(x => ({...x})), total});
   const a = document.createElement('a');
   a.href = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(msg.trim());
   a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
@@ -242,4 +245,238 @@ const step = dir => revs.scrollBy({left: dir * (revs.querySelector('.rev').offse
 $('#revPrev').addEventListener('click', () => step(-1));
 $('#revNext').addEventListener('click', () => step(1));
 revs.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+/* ---------- слайдер на главном экране ---------- */
+const sl = $('#slider'), track = $('#slides');
+const slideEls = [...track.children], sTabs = [...document.querySelectorAll('.s-tab')];
+const DUR = 6000, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, sTimer = null, paused = false;
+document.documentElement.style.setProperty('--dur', DUR + 'ms');
+function markSlide(){
+  slideEls.forEach((s, i) => { s.classList.toggle('on', i === cur); s.setAttribute('aria-hidden', i !== cur); s.inert = i !== cur; });
+  sTabs.forEach((t, i) => { t.classList.remove('on'); t.classList.toggle('done', i < cur); t.setAttribute('aria-current', i === cur); });
+  void sTabs[cur].offsetWidth; sTabs[cur].classList.add('on');
+  plan();
 }
+function plan(){ clearTimeout(sTimer); if (!paused && !calm) sTimer = setTimeout(() => goSlide(cur + 1), DUR); }
+function goSlide(i, smooth = true){
+  cur = (i + slideEls.length) % slideEls.length;
+  track.scrollTo({left: cur * track.clientWidth, behavior: smooth && !calm ? 'smooth' : 'auto'});
+  markSlide();
+}
+const pause = on => { paused = on; sl.classList.toggle('paused', on); on ? clearTimeout(sTimer) : (void sTabs[cur].offsetWidth, markSlide()); };
+$('#sPrev').addEventListener('click', () => goSlide(cur - 1));
+$('#sNext').addEventListener('click', () => goSlide(cur + 1));
+sTabs.forEach(t => t.addEventListener('click', () => goSlide(+t.dataset.i)));
+let sScroll;
+track.addEventListener('scroll', () => {
+  clearTimeout(sScroll);
+  sScroll = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; markSlide(); } }, 120);
+}, {passive: true});
+track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') goSlide(cur - 1); if (e.key === 'ArrowRight') goSlide(cur + 1); });
+sl.addEventListener('mouseenter', () => pause(true));
+sl.addEventListener('mouseleave', () => pause(false));
+sl.addEventListener('focusin', () => pause(true));
+sl.addEventListener('focusout', e => { if (!sl.contains(e.relatedTarget)) pause(false); });
+document.addEventListener('visibilitychange', () => pause(document.hidden));
+addEventListener('resize', () => track.scrollTo({left: cur * track.clientWidth}));
+markSlide();
+
+/* ---------- личный кабинет ----------
+   Сейчас аккаунты хранятся в браузере покупателя (localStorage).
+   Для общих аккаунтов на всех устройствах замените функции store.* на запросы к Supabase (см. README). */
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+};
+const normPhone = s => { let d = String(s || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if (d.length === 10) d = '7' + d; return d; };
+const fmtPhone = d => d.length === 11 ? `+${d[0]} (${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7,9)}-${d.slice(9)}` : d;
+async function hash(s){
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rk64:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (_) { let h = 0; for (const c of 'rk64:' + s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'w' + h; }
+}
+const users = () => store.get('rk-users', {});
+const me = () => { const id = store.get('rk-session', null); return id ? users()[id] || null : null; };
+const saveMe = u => { const all = users(); all[u.phone] = u; store.set('rk-users', all); };
+const isFav = id => !!me()?.fav?.includes(id);
+const STATUS = {sent: 'Отправлен в WhatsApp', done: 'Выполнен'};
+const fmtDate = t => new Date(t).toLocaleString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+
+function saveOrder(o){
+  const u = me(); if (!u) return;
+  u.orders = u.orders || [];
+  const num = 'R' + String(Date.now()).slice(-6);
+  u.orders.unshift({...o, num, at: Date.now(), status: 'sent'});
+  if (o.how === 'Доставка' && o.addr && !(u.addr || []).some(a => a.text === o.addr)) (u.addr = u.addr || []).push({text: o.addr});
+  saveMe(u);
+}
+function fillOrderForm(){
+  const u = me(); if (!u) { $('#orderLogin').hidden = false; return; }
+  $('#orderLogin').hidden = true;
+  if (!$('#oName').value) $('#oName').value = u.name || '';
+  if (!$('#oPhone').value) $('#oPhone').value = fmtPhone(u.phone);
+  const def = (u.addr || []).find(a => a.main) || (u.addr || [])[0];
+  if (def && !$('#oAddr').value) $('#oAddr').value = def.text;
+}
+function toggleFav(p, btn){
+  const u = me();
+  if (!u) { toast('Войдите, чтобы сохранять избранное'); return openAcc('login'); }
+  u.fav = u.fav || [];
+  const on = !u.fav.includes(p.id);
+  on ? u.fav.push(p.id) : u.fav.splice(u.fav.indexOf(p.id), 1);
+  saveMe(u); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
+  toast(on ? 'Добавлено в избранное' : 'Убрано из избранного');
+}
+
+const acc = $('#acc'), accBody = $('#accBody');
+let accTab = 'orders', authMode = 'login';
+function openAcc(mode){
+  if (mode) authMode = mode;
+  acc.hidden = false; drawer.hidden = true; renderAcc();
+  if (location.hash !== '#account') history.replaceState(null, '', '#account');
+}
+function closeAcc(){ acc.hidden = true; if (location.hash === '#account') history.replaceState(null, '', location.pathname + location.search); }
+$('#accBtn').addEventListener('click', () => openAcc());
+acc.addEventListener('click', e => { if (e.target.closest('[data-acc-close]')) closeAcc(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !acc.hidden) closeAcc(); });
+if (location.hash === '#account') openAcc();
+addEventListener('hashchange', () => { if (location.hash === '#account') openAcc(); });
+$('#orderLoginBtn').addEventListener('click', () => openAcc('login'));
+
+function renderHeaderUser(){
+  const u = me(), b = $('#accBtn');
+  b.classList.toggle('in', !!u);
+  b.querySelector('b').textContent = u ? (u.name || 'Я')[0].toUpperCase() : '';
+  b.setAttribute('aria-label', u ? 'Личный кабинет: ' + (u.name || fmtPhone(u.phone)) : 'Войти в личный кабинет');
+}
+
+function renderAcc(){
+  const u = me();
+  $('#accTitle').textContent = u ? 'Личный кабинет' : (authMode === 'login' ? 'Вход' : 'Регистрация');
+  if (!u) {
+    const reg = authMode === 'reg';
+    accBody.innerHTML = `
+      <div class="auth">
+        <div class="seg" role="tablist">
+          <label><input type="radio" name="am" value="login" ${!reg ? 'checked' : ''}><span>Вход</span></label>
+          <label><input type="radio" name="am" value="reg" ${reg ? 'checked' : ''}><span>Регистрация</span></label>
+        </div>
+        <form class="order auth-form" id="authForm" novalidate>
+          ${reg ? '<label for="aName">Имя</label><input id="aName" autocomplete="name" placeholder="Как к вам обращаться">' : ''}
+          <label for="aPhone">Телефон</label><input id="aPhone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__">
+          <label for="aPass">Пароль</label><input id="aPass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="${reg ? 'Не короче 6 символов' : 'Ваш пароль'}">
+          ${reg ? '<label class="check"><input type="checkbox" id="aAgree" checked> Согласен на обработку персональных данных</label>' : ''}
+          <p class="err" id="authErr" hidden></p>
+          <button class="btn btn-red btn-wide" type="submit">${reg ? 'Создать аккаунт' : 'Войти'}</button>
+        </form>
+        <ul class="perks">
+          <li><b>История заказов</b>все заказы с сайта и повтор в один клик</li>
+          <li><b>Избранное</b>любимые товары под рукой</li>
+          <li><b>Адреса</b>форма заказа заполняется сама</li>
+        </ul>
+      </div>`;
+    accBody.querySelectorAll('[name=am]').forEach(r => r.addEventListener('change', () => { authMode = r.value; renderAcc(); }));
+    $('#authForm').addEventListener('submit', onAuth);
+    return;
+  }
+  const tabs = [['orders', 'Заказы', (u.orders || []).length], ['fav', 'Избранное', (u.fav || []).length], ['addr', 'Адреса', (u.addr || []).length], ['profile', 'Профиль', '']];
+  accBody.innerHTML = `
+    <div class="acc-grid">
+      <aside class="acc-side">
+        <div class="acc-user"><span class="ava">${esc((u.name || 'Я')[0].toUpperCase())}</span><div><b>${esc(u.name || 'Покупатель')}</b><small>${esc(fmtPhone(u.phone))}</small></div></div>
+        <nav class="acc-nav">${tabs.map(([k, n, c]) => `<button data-at="${k}" aria-current="${k === accTab}">${n}${c !== '' ? `<small>${c}</small>` : ''}</button>`).join('')}
+          <button data-logout class="logout">Выйти</button></nav>
+      </aside>
+      <div class="acc-main" id="accMain"></div>
+    </div>`;
+  accBody.querySelectorAll('[data-at]').forEach(b => b.addEventListener('click', () => { accTab = b.dataset.at; renderAcc(); }));
+  accBody.querySelector('[data-logout]').addEventListener('click', () => { store.set('rk-session', null); renderHeaderUser(); renderGrid(); authMode = 'login'; renderAcc(); toast('Вы вышли из аккаунта'); });
+  const m = $('#accMain');
+  if (accTab === 'orders') {
+    const os = u.orders || [];
+    m.innerHTML = `<h3>История заказов</h3>` + (os.length ? os.map((o, i) => `
+      <details class="ord" ${i === 0 ? 'open' : ''}>
+        <summary><div><b>Заказ ${esc(o.num)}</b><small>${esc(fmtDate(o.at))}</small></div><span class="st ${esc(o.status)}">${esc(STATUS[o.status] || o.status)}</span><b class="ord-sum">${rub(o.total)}</b></summary>
+        <div class="ord-body">
+          ${o.items.map(x => `<div class="ord-it"><img src="${esc(x.img || 'img/logo.webp')}" alt=""><span>${esc(x.t)}${x.v ? ' · ' + esc(x.v) : ''}</span><small>${x.q} × ${rub(x.p)}</small></div>`).join('')}
+          <p class="ord-meta">${esc(o.how)}${o.how === 'Доставка' ? ': ' + esc(o.addr) : ''}${o.when ? ' · ' + esc(o.when) : ''}${o.comment ? '<br>Комментарий: ' + esc(o.comment) : ''}</p>
+          <button class="btn btn-ink" data-repeat="${i}">Повторить заказ</button>
+        </div>
+      </details>`).join('') : `<div class="acc-empty"><p>Заказов пока нет. Оформите первый, и он появится здесь.</p><button class="btn btn-red" data-acc-close data-goto="Новинки">Перейти к покупкам</button></div>`)
+      + `<p class="note">Заказ отправляется в WhatsApp магазина. Статус подтверждения уточняйте в переписке или по телефону +7 (937) 225-35-78.</p>`;
+    m.querySelectorAll('[data-repeat]').forEach(b => b.addEventListener('click', () => {
+      (u.orders[b.dataset.repeat].items).forEach(x => { const r = cart.find(c => c.key === x.key); r ? r.q += x.q : cart.push({...x}); });
+      save(); renderCart(); closeAcc(); drawer.hidden = false; showForm(false); toast('Товары добавлены в корзину');
+    }));
+  }
+  if (accTab === 'fav') {
+    const list = (u.fav || []).map(id => P.find(p => p.id === id)).filter(Boolean);
+    m.innerHTML = `<h3>Избранное</h3>` + (list.length ? `<div class="grid fav-grid">${list.map(card).join('')}</div>` : `<div class="acc-empty"><p>Нажмите на сердечко на карточке товара, чтобы сохранить его здесь.</p><button class="btn btn-red" data-acc-close data-goto="Новинки">Смотреть новинки</button></div>`);
+    m.querySelector('.fav-grid')?.addEventListener('click', e => {
+      const el = e.target.closest('.p'); if (!el) return;
+      const p = P.find(x => x.id === el.dataset.id);
+      if (e.target.closest('[data-fav]')) { toggleFav(p, e.target.closest('[data-fav]')); renderAcc(); renderGrid(); return; }
+      const vb = e.target.closest('[data-vi]');
+      if (vb) { el.querySelectorAll('[data-vi]').forEach(b => b.setAttribute('aria-pressed', b === vb)); el.querySelector('[data-price]').textContent = rub(p.v[vb.dataset.vi].p); return; }
+      if (e.target.closest('.add')) { const s = el.querySelector('[data-vi][aria-pressed=true]'); addToCart(p, s ? p.v[s.dataset.vi] : null); }
+    });
+  }
+  if (accTab === 'addr') {
+    const as = u.addr || [];
+    m.innerHTML = `<h3>Адреса доставки</h3>
+      ${as.map((a, i) => `<div class="addr-row"><div><b>${esc(a.text)}</b>${a.main || (i === 0 && !as.some(x => x.main)) ? '<small>Основной</small>' : `<button class="link" data-main="${i}">Сделать основным</button>`}</div><button class="x" data-del="${i}" aria-label="Удалить адрес">×</button></div>`).join('') || '<p class="note">Сохранённых адресов нет. Адрес из заказа сохранится автоматически.</p>'}
+      <form class="addr-add" id="addrForm"><input id="newAddr" placeholder="Улица, дом, квартира" aria-label="Новый адрес"><button class="btn btn-ink" type="submit">Добавить</button></form>`;
+    m.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { u.addr.splice(b.dataset.del, 1); saveMe(u); renderAcc(); }));
+    m.querySelectorAll('[data-main]').forEach(b => b.addEventListener('click', () => { u.addr.forEach((a, i) => a.main = i === +b.dataset.main); saveMe(u); renderAcc(); }));
+    $('#addrForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#newAddr').value.trim(); if (!v) return; (u.addr = u.addr || []).push({text: v}); saveMe(u); renderAcc(); });
+  }
+  if (accTab === 'profile') {
+    m.innerHTML = `<h3>Профиль</h3>
+      <form class="order prof" id="profForm" novalidate>
+        <label for="pName">Имя</label><input id="pName" value="${esc(u.name || '')}" autocomplete="name">
+        <label for="pPhone">Телефон</label><input id="pPhone" value="${esc(fmtPhone(u.phone))}" disabled>
+        <label for="pMail">Email</label><input id="pMail" type="email" value="${esc(u.email || '')}" autocomplete="email" placeholder="Для чеков и новостей об акциях">
+        <label for="pBday">День рождения</label><input id="pBday" type="date" value="${esc(u.bday || '')}">
+        <label class="check"><input type="checkbox" id="pNews" ${u.news ? 'checked' : ''}> Сообщать о новинках и акциях</label>
+        <button class="btn btn-red" type="submit">Сохранить</button>
+      </form>
+      <form class="order prof" id="passForm" novalidate>
+        <h4>Смена пароля</h4>
+        <label for="pOld">Текущий пароль</label><input id="pOld" type="password" autocomplete="current-password">
+        <label for="pNew">Новый пароль</label><input id="pNew" type="password" autocomplete="new-password" placeholder="Не короче 6 символов">
+        <p class="err" id="passErr" hidden></p>
+        <button class="btn btn-ink" type="submit">Изменить пароль</button>
+      </form>`;
+    $('#profForm').addEventListener('submit', e => { e.preventDefault(); Object.assign(u, {name: $('#pName').value.trim(), email: $('#pMail').value.trim(), bday: $('#pBday').value, news: $('#pNews').checked}); saveMe(u); renderHeaderUser(); renderAcc(); toast('Профиль сохранён'); });
+    $('#passForm').addEventListener('submit', async e => {
+      e.preventDefault(); const err = $('#passErr');
+      if (await hash($('#pOld').value) !== u.pass) { err.textContent = 'Неверный текущий пароль'; err.hidden = false; return; }
+      if ($('#pNew').value.length < 6) { err.textContent = 'Новый пароль не короче 6 символов'; err.hidden = false; return; }
+      u.pass = await hash($('#pNew').value); saveMe(u); renderAcc(); toast('Пароль изменён');
+    });
+  }
+}
+
+async function onAuth(e){
+  e.preventDefault();
+  const err = $('#authErr'), fail = t => { err.textContent = t; err.hidden = false; };
+  const phone = normPhone($('#aPhone').value), pass = $('#aPass').value;
+  if (phone.length !== 11) return fail('Введите номер телефона полностью');
+  if (pass.length < 6) return fail('Пароль не короче 6 символов');
+  const all = users();
+  if (authMode === 'reg') {
+    if (all[phone]) return fail('Этот номер уже зарегистрирован. Войдите.');
+    if (!$('#aAgree').checked) return fail('Нужно согласие на обработку данных');
+    saveMe({phone, name: $('#aName').value.trim(), pass: await hash(pass), at: Date.now(), orders: [], fav: [], addr: []});
+    toast('Аккаунт создан');
+  } else {
+    if (!all[phone] || all[phone].pass !== await hash(pass)) return fail('Неверный телефон или пароль');
+    toast('С возвращением!');
+  }
+  store.set('rk-session', phone); accTab = 'orders';
+  renderHeaderUser(); renderGrid(); renderAcc();
+  if (!$('#order').hidden) fillOrderForm();
+}
+renderHeaderUser();
+}
+
