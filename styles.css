@@ -543,3 +543,19 @@ body.lock{overflow:hidden}
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+/* ---------- кнопка «наверх» с прогрессом прокрутки ---------- */
+.totop{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;width:56px;height:56px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--red);background:var(--bg);box-shadow:0 10px 28px -10px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(14px) scale(.9);transition:opacity .25s,visibility .25s,transform .25s,background .2s,color .2s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--red);color:#fff}
+.totop:hover .totop-ic{transform:translateY(-2px)}
+.totop-ic{position:relative;transition:transform .2s}
+.totop-ring{position:absolute;inset:2px;width:52px;height:52px;transform:rotate(-90deg)}
+.totop-ring circle{fill:none;stroke-width:3.5}
+.totop-ring .trk{stroke:color-mix(in srgb,var(--red) 14%,transparent)}
+.totop-ring .bar{stroke:var(--red);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .1s linear}
+.totop:hover .totop-ring .bar{stroke:#fff}
+.totop:hover .totop-ring .trk{stroke:rgba(255,255,255,.3)}
+@media (max-width:760px){.totop{width:48px;height:48px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.totop-ring{width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){.totop,.totop-ring .bar{transition:none}}
+@media (max-width:760px){.cookie:not([hidden]) ~ .totop{bottom:calc(var(--ck,110px) + 24px + env(safe-area-inset-bottom,0px))}}

@@ -46,7 +46,17 @@ setTimeout(() => target = 100, 4000); // страховка: не держим �
 
 /* ---------- шапка ---------- */
 const hdr = $('#hdr');
-const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 40);
+const toTop = $('#toTop'), toTopBar = $('#toTopBar');
+const onScroll = () => {
+  hdr.classList.toggle('scrolled', scrollY > 40);
+  // кнопка «наверх»: появляется после первого экрана, кольцо показывает, сколько страницы пройдено
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const pr = max > 0 ? Math.min(1, scrollY / max) : 0;
+  toTopBar.style.strokeDashoffset = 100 - pr * 100;
+  toTop.classList.toggle('show', scrollY > innerHeight * .6);
+};
+toTop.addEventListener('click', () => scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+addEventListener('resize', onScroll, {passive:true});
 addEventListener('scroll', onScroll, {passive:true}); onScroll();
 const mega = $('#megamenu'), catBtn = $('#catBtn');
 catBtn.addEventListener('click', () => { mega.hidden = !mega.hidden; catBtn.setAttribute('aria-expanded', !mega.hidden); });
