@@ -1,0 +1,27 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1316);--ink:light-dark(#14181d,#eef2f4);--muted:light-dark(#5e6872,#9aa6af);--line:light-dark(#e3e8ec,#25303a);--ice:light-dark(#eaf2f7,#16212a);--red:light-dark(#c4161c,#ff4b45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Manrope",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--red)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{width:96px;height:auto;display:block}
+.back{font-weight:700;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:12px;background:var(--ice);white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) 64px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+nav.docs{position:sticky;top:90px;display:grid;gap:2px}
+nav.docs a{color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.35}
+nav.docs a:hover{background:var(--ice)}
+nav.docs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+h1{font:600 clamp(28px,3.4vw,40px)/1.1 "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 8px}
+.date{color:var(--muted);font-size:14px;margin:0 0 28px}
+h2{font:700 20px/1.3 "Manrope",system-ui,sans-serif;margin:32px 0 10px}
+p,li{max-width:70ch}
+ul,ol{padding-left:22px}
+table{border-collapse:collapse;width:100%;max-width:560px;margin:8px 0 12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--muted)}
+mark{background:#fff1a8;color:#14181d;padding:0 4px;border-radius:4px}
+.req{padding:18px 20px;border-radius:16px;background:var(--ice)}
+.req p{margin:0 0 6px}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}nav.docs{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}nav.docs a{flex:none;background:var(--ice)}}

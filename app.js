@@ -239,7 +239,7 @@ const REV = [
 ];
 $('#revs').innerHTML = REV.map(([n, d, t]) => `
   <article class="rev">
-    <div class="rev-h"><span class="ava">${esc(n[0])}</span><div><b>${esc(n)}</b><small>${esc(d)} · <span class="stars">★★★★★</span></small></div></div>
+    <div class="rev-h"><span class="ava">${esc(n[0])}</span><div><b>${esc(n)}</b><small>${esc(d)} · <span class="stars" role="img" aria-label="5 из 5"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg></span></small></div></div>
     <p>${esc(t)}</p>
   </article>`).join('');
 const revs = $('#revs');
@@ -301,12 +301,14 @@ const NY = [
   {id: '824719578632', k: 'fish'},
   {id: '816184531922', k: 'fish'},
   {id: '333788507563', k: 'snack'},
-  {id: '815802934723', k: 'snack'}
+  {id: '815802934723', k: 'snack'},
+  {cat: 'Салаты', k: 'snack', onlyTab: true} // во вкладке «Салаты» — все салаты из каталога
 ];
 const NY_TABS = [['all', 'Всё'], ['caviar', 'Икра'], ['sea', 'Крабы и креветки'], ['fish', 'Рыба'], ['snack', 'Салаты']];
 let nyList = [], nyTab = 'all';
 function renderNY(){
-  nyList = NY.map(x => {
+  const cats = NY.filter(x => x.cat);
+  nyList = NY.filter(x => !x.cat).map(x => {
     if (x.group) {
       const items = x.group.map(id => P.find(p => p.id === id)).filter(Boolean);
       if (!items.length) return null;
@@ -316,13 +318,14 @@ function renderNY(){
     const p = P.find(p => p.id === x.id);
     return p ? {...p, d: x.d || p.d, k: x.k} : null;
   }).filter(Boolean);
+  cats.forEach(x => P.filter(p => p.c.includes(x.cat) && !nyList.some(n => n.id === p.id)).forEach(p => nyList.push({...p, k: x.k, onlyTab: x.onlyTab})));
   nyList.forEach(p => { if (!EXTRA.some(x => x.id === p.id)) EXTRA.push(p); });
   $('#nyTabs').innerHTML = NY_TABS.filter(([k]) => k === 'all' || nyList.some(p => p.k === k))
     .map(([k, n]) => `<button class="tab" role="tab" data-ny="${k}" aria-selected="${k === nyTab}">${n}</button>`).join('');
   drawNY();
 }
 function drawNY(){
-  const list = nyList.filter(p => nyTab === 'all' || p.k === nyTab);
+  const list = nyList.filter(p => nyTab === 'all' ? !p.onlyTab : p.k === nyTab);
   $('#nyRow').innerHTML = list.map(card).join('');
   $('#nyRow').scrollTo({left: 0});
 }
@@ -419,7 +422,7 @@ function renderAcc(){
           ${reg ? '<label for="aName">Имя</label><input id="aName" autocomplete="name" placeholder="Как к вам обращаться">' : ''}
           <label for="aPhone">Телефон</label><input id="aPhone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__">
           <label for="aPass">Пароль</label><input id="aPass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="${reg ? 'Не короче 6 символов' : 'Ваш пароль'}">
-          ${reg ? '<label class="check"><input type="checkbox" id="aAgree" checked> Согласен на обработку персональных данных</label>' : ''}
+          ${reg ? '<label class="check"><input type="checkbox" id="aAgree" checked> <span>Согласен на <a href="docs/consent.html" target="_blank">обработку персональных данных</a> и с <a href="docs/terms.html" target="_blank">пользовательским соглашением</a></span></label>' : ''}
           <p class="err" id="authErr" hidden></p>
           <button class="btn btn-red btn-wide" type="submit">${reg ? 'Создать аккаунт' : 'Войти'}</button>
         </form>
@@ -532,5 +535,8 @@ async function onAuth(e){
   if (!$('#order').hidden) fillOrderForm();
 }
 renderHeaderUser();
-}
 
+/* ---------- уведомление о cookie ---------- */
+if (!store.get('rk-cookie-ok', false)) $('#cookie').hidden = false;
+$('#cookieOk').addEventListener('click', () => { store.set('rk-cookie-ok', true); $('#cookie').hidden = true; });
+}

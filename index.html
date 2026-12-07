@@ -138,7 +138,7 @@
     </div>
     <div class="s-tabs" id="sTabs"><button class="s-tab" data-i="0" aria-label="Слайд 1: Раки и морепродукты"><span>Раки и морепродукты</span><i></i></button><button class="s-tab" data-i="1" aria-label="Слайд 2: Акции на раков"><span>Акции на раков</span><i></i></button><button class="s-tab" data-i="2" aria-label="Слайд 3: Готовые салаты"><span>Готовые салаты</span><i></i></button><button class="s-tab" data-i="3" aria-label="Слайд 4: Экзотические фрукты"><span>Экзотические фрукты</span><i></i></button><button class="s-tab" data-i="4" aria-label="Слайд 5: Форель из Карелии"><span>Форель из Карелии</span><i></i></button></div>
     <div class="facts">
-      <div class="fact"><b>5,0 <span class="stars">★★★★★</span></b><span>3440 отзывов на Яндекс Картах</span></div>
+      <div class="fact"><b>5,0 <span class="stars" role="img" aria-label="5 из 5"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg></span></b><span>3440 отзывов на Яндекс Картах</span></div>
       <div class="fact"><b>от 200 ₽</b><span>доставка по Саратову, Энгельс — от 450 ₽</span></div>
       <div class="fact"><b>700+ товаров</b><span>рыба, морепродукты, икра, полуфабрикаты</span></div>
     </div>
@@ -146,14 +146,13 @@
 </section>
 
 <!-- К НОВОГОДНЕМУ СТОЛУ (подборка задаётся в app.js, константа NY) -->
-<section class="band ny-band" id="newyear">
+<section class="band ny-band ice-band" id="newyear">
   <div class="wrap">
     <div class="sec-head ny-head">
       <div>
         <h2>К новогоднему столу</h2>
         <p class="ny-sub">Чёрная и красная икра, крабы, креветки и рыба для праздничных закусок</p>
       </div>
-      <svg class="ny-deco" viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8c28 22 84 22 112 0"/></g><g fill="currentColor"><circle cx="22" cy="19" r="5"/><circle cx="44" cy="25" r="6" opacity=".7"/><circle cx="66" cy="26" r="5"/><circle cx="88" cy="22" r="6" opacity=".7"/><circle cx="106" cy="14" r="4"/></g></svg>
     </div>
     <div class="ny-bar">
       <div class="tabs-wrap"><div class="tabs" id="nyTabs" role="tablist"></div></div>
@@ -235,7 +234,7 @@
       <div class="rating">
         <span>Яндекс Карты</span>
         <b>5,0</b>
-        <i class="stars">★★★★★</i>
+        <span class="stars stars-lg" role="img" aria-label="5 из 5"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L10 14.8l-5.3 2.9 1.1-5.9L1.4 7.7l6-.7z"/></svg></span>
         <p>3440 отзывов</p>
         <a class="btn btn-ink" href="https://yandex.ru/maps/?text=Раковар%20Саратов%20Рабочая%20114">Оставить отзыв</a>
       </div>
@@ -282,11 +281,46 @@
 </main>
 
 <footer class="band ftr">
-  <div class="wrap ftr-in">
-    <img src="img/logo.webp" alt="Раковар64" width="111" height="56">
-    <p>ИП Бульенщиков Сергей Александрович · ОГРН 322645700043011<br>© 2026 Раковар64</p>
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <a href="#" class="logo" aria-label="Раковар64 — наверх"><img src="img/logo.webp" alt="Раковар64" width="111" height="56"></a>
+        <p>Раки, рыба и морепродукты в Саратове. Ежедневно 10:00–22:00, ул. Рабочая 114/44</p>
+      </div>
+      <nav class="ftr-col" aria-label="Покупателям">
+        <b>Покупателям</b>
+        <a href="docs/delivery.html">Доставка и оплата</a>
+        <a href="docs/returns.html">Возврат и обмен</a>
+        <a href="#faq">Частые вопросы</a>
+        <a href="#reviews">Отзывы</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Документы">
+        <b>Документы</b>
+        <a href="docs/offer.html">Публичная оферта</a>
+        <a href="docs/privacy.html">Политика конфиденциальности</a>
+        <a href="docs/consent.html">Согласие на обработку данных</a>
+        <a href="docs/terms.html">Пользовательское соглашение</a>
+        <a href="docs/cookies.html">Политика cookie</a>
+      </nav>
+      <div class="ftr-col">
+        <b>Контакты</b>
+        <a href="tel:+79372253578">+7 (937) 225-35-78</a>
+        <a href="https://t.me/rakovar_sar64">Telegram</a>
+        <a href="https://vk.com/public211024516">ВКонтакте</a>
+        <a href="https://max.ru/join/V0XC_ChXlVZLYxSxByO7Gjr_vAJt78xpiMaYESeaXxo">MAX</a>
+      </div>
+    </div>
+    <div class="ftr-bottom">
+      <span>© 2026 Раковар64</span>
+      <span>ИП Бульенщиков Сергей Александрович · ОГРНИП 322645700043011 · ИНН <mark>указать</mark></span>
+    </div>
   </div>
 </footer>
+
+<div class="cookie" id="cookie" hidden>
+  <p>Мы используем cookie и хранилище браузера для работы корзины и личного кабинета. <a href="docs/cookies.html">Подробнее</a></p>
+  <button class="btn btn-ink" id="cookieOk">Хорошо</button>
+</div>
 
 <!-- КОРЗИНА -->
 <div class="drawer" id="drawer" hidden>
@@ -321,7 +355,7 @@
       </div>
       <label for="oComment">Комментарий</label>
       <textarea id="oComment" name="comment" rows="2" placeholder="Например: разделать форель на филе"></textarea>
-      <label class="check"><input type="checkbox" id="oAgree" checked> Согласен на обработку персональных данных</label>
+      <label class="check"><input type="checkbox" id="oAgree" checked> <span>Согласен на <a href="docs/consent.html" target="_blank">обработку персональных данных</a> и с условиями <a href="docs/offer.html" target="_blank">оферты</a></span></label>
       <p class="err" id="orderErr" hidden></p>
       <button class="btn btn-red btn-wide" type="submit">Отправить заказ в WhatsApp</button>
       <p class="note">Откроется WhatsApp с готовым сообщением, останется нажать «Отправить». Или позвоните: <a href="tel:+79372253578"><b>+7 (937) 225-35-78</b></a></p>
