@@ -328,6 +328,58 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .ny-row::-webkit-scrollbar{display:none}
 .ny-row .p{scroll-snap-align:start}
 
+/* карточка товара (окно) */
+body.lock{overflow:hidden}
+.p h3 a{color:inherit}
+.p h3 a:hover{color:var(--red)}
+.p-img[data-open]{cursor:zoom-in}
+.p-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ci-mod{display:block;color:var(--ink)!important;font-weight:600}
+.ci-mod b{display:inline;color:var(--red);white-space:nowrap;font-size:inherit}
+.pm{position:fixed;inset:0;z-index:66}
+.pm-panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(1100px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--bg);border-radius:26px;overflow:auto;animation:pop .25s ease}
+.pm-x{position:absolute;top:14px;right:14px;z-index:3}
+.pm-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.pm-gal{padding:20px;display:grid;gap:10px;align-content:start;position:sticky;top:0}
+.pm-main{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;cursor:zoom-in}
+.pm-main img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pm-main.zoom{cursor:zoom-out}
+.pm-main.zoom img{object-fit:contain;transform:scale(1.6)}
+.pm-main .fav{top:12px;right:12px;width:44px;height:44px}
+.pm-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:26px;line-height:1;color:#14181d}
+.pm-nav.prev{left:12px}.pm-nav.next{right:12px}
+.pm-thumbs{display:flex;gap:8px;overflow-x:auto}
+.pm-thumbs button{flex:none;width:72px;height:72px;padding:0;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--ice)}
+.pm-thumbs button[aria-current=true]{border-color:var(--red)}
+.pm-thumbs img{width:100%;height:100%;object-fit:cover}
+.pm-info{padding:28px 28px 28px 8px;display:grid;gap:16px;align-content:start}
+.pm-cats{display:flex;flex-wrap:wrap;gap:6px;padding-right:48px}
+.pm-cats button{border:0;background:var(--ice);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.pm-cats button:hover{color:var(--red)}
+.pm-info h2{font-size:clamp(24px,2.6vw,32px);padding-right:40px}
+.pm-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pm-price b{font:600 32px var(--head);letter-spacing:-.02em}
+.pm-price span{color:var(--muted)}
+.pm-price s{color:var(--muted)}
+.pm-desc{margin:0;color:var(--muted)}
+.pm-block{display:grid;gap:8px}
+.pm-label{font-weight:800;font-size:14px}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mods button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left;font-weight:600;font-size:14px;line-height:1.3}
+.mods button small{color:var(--red);font-weight:800;white-space:nowrap}
+.mods button:hover{border-color:var(--ink)}
+.mods button[aria-checked=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:color-mix(in srgb,var(--red) 6%,var(--card))}
+.pm-note{padding:16px 18px;border-radius:16px;background:var(--ice);font-size:14px;line-height:1.6}
+.pm-note strong,.pm-note b{display:inline-block;margin-bottom:4px}
+.pm-buy{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
+.pm-qty{display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:var(--ice)}
+.pm-qty button{width:40px;height:40px;border:0;border-radius:10px;background:var(--card);font-size:20px;font-weight:700}
+.pm-qty span{min-width:64px;text-align:center;font-weight:800;white-space:nowrap}
+.pm-total{display:grid;justify-items:end;line-height:1.25}
+.pm-total small{color:var(--muted);font-size:12px}
+.pm-total b{font:600 24px var(--head);white-space:nowrap}
+.pm-buy .btn{min-height:52px}
+
 /* кнопка кабинета и избранное */
 .acc-btn{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:0;background:var(--ice);color:var(--ink)}
 .acc-btn svg{width:22px;height:22px}
@@ -412,6 +464,19 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   .tb-soc{margin-left:auto}
 }
 @media(max-width:760px){
+  .pm-panel{top:0;left:0;transform:none;width:100%;height:100%;max-height:none;border-radius:0;animation:up .3s ease;padding-top:env(safe-area-inset-top,0px)}
+  .pm-body{grid-template-columns:minmax(0,1fr)}
+  .pm-gal{position:static;padding:0}
+  .pm-main{border-radius:0}
+  .pm-x{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;background:rgba(255,255,255,.92);color:#14181d}
+  .pm-main .fav{right:auto;left:12px}
+  .pm-thumbs{padding:0 16px}
+  .pm-info{padding:18px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+  .pm-cats,.pm-info h2{padding-right:0}
+  .mods{grid-template-columns:minmax(0,1fr)}
+  .pm-buy{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--bg);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px -12px rgba(0,0,0,.25);grid-template-columns:auto minmax(0,1fr);border:0}
+  .pm-buy .btn{grid-column:1/-1;min-height:48px}
+  .pm-total b{font-size:20px}
   .ny-row{grid-auto-columns:calc((100% - 10px)/2.15);gap:10px;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}
   .ny-bar .slider-nav{display:none}
   .acc-panel{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:calc(100% - 24px - env(safe-area-inset-top,0px));border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);animation:up .3s ease}

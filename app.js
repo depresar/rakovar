@@ -8,6 +8,18 @@ const BIG = ['Раки','Икра'];
 const PAGE = 8;
 const WA_PHONE = '79372253578'; // номер WhatsApp магазина, на который уходят заказы
 
+/* Варка раков: стоимость ведёрка (из описания товара в Тильде).
+   «Крупные» — раки 60/100 и 100+. Больше 7 кг — по 200 ₽ за каждые начатые 7 кг. */
+const BUCKET = (kg, big) => kg <= 1 ? (big ? 100 : 50) : kg <= 2 ? (big ? 150 : 100) : kg <= 3 ? 150 : kg <= 7 ? 200 : Math.ceil(kg / 7) * 200;
+const isBig = t => /60\/100|100\+/.test(t);
+const STEP = u => u === 'KGM' ? 0.5 : 1;
+const fmtQ = (q, u) => u === 'KGM' ? `${String(q).replace('.', ',')} кг` : u === 'GRM' ? `${q * 100} г` : `${q} шт`;
+const modLabel = n => n.replace(/\s*\d+\s*руб\.?$/i, '');
+const lineSum = x => x.p * x.q + (x.md || 0) + (x.bk || 0);
+const bucketOf = x => x.boil ? BUCKET(x.q, x.big) : 0;
+// безопасный вывод описания из Тильды: разрешены только простые теги
+const rich = s => esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/&lt;(\/?)(strong|b|em|i|p|ul|ol|li)&gt;/gi, '<$1$2>').replace(/&lt;\/?[a-z][^&]*?&gt;/gi, '');
+
 /* ---------- прелоадер ---------- */
 const pre = $('#pre'), bar = $('#preBar'), pct = $('#prePct');
 document.body.classList.add('is-loading');
@@ -48,7 +60,7 @@ const count = c => P.filter(p => p.c.includes(c)).length;
 Promise.all([fetch('data/categories.json').then(r => r.json()), fetch('data/products.json').then(r => r.json())])
   .then(([cats, prods]) => {
     C = cats; P = prods.filter(p => p.p > 0);
-    renderCats(); renderTabs(); renderGrid(); renderNY();
+    renderCats(); renderTabs(); renderGrid(); renderNY(); routeProduct();
   })
   .catch(() => { $('#grid').innerHTML = '<div class="grid-empty">Не удалось загрузить товары. Обновите страницу.</div>'; });
 
@@ -81,18 +93,18 @@ function card(p){
   const isNew = p.c.includes('Новинки'), isSale = p.c.includes('Акции') || p.old;
   const img = p.thumb || p.img;
   return `<article class="p" data-id="${esc(p.id)}">
-    <div class="p-img">
+    <div class="p-img" data-open>
       ${img ? `<img src="${esc(img)}" alt="${esc(p.t)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.img || 'img/logo.webp')}'">` : '<img class="noimg" src="img/logo.webp" alt="">'}
       ${isSale ? '<span class="badge">Акция</span>' : isNew ? '<span class="badge new">Новинка</span>' : ''}
       <button class="fav${isFav(p.id) ? ' on' : ''}" data-fav aria-label="В избранное" aria-pressed="${isFav(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg></button>
     </div>
     <div class="p-body">
-      <h3>${esc(p.t)}</h3>
+      <h3><a href="#product-${esc(p.id)}" data-open>${esc(p.t)}</a></h3>
       ${p.d ? `<p class="p-desc">${esc(p.d)}</p>` : ''}
       ${v ? `<div class="vars">${v.map((x, i) => `<button aria-pressed="${i === 0}" data-vi="${i}">${esc(x.n)}</button>`).join('')}</div>` : ''}
       <div class="p-foot">
         <div class="price">${p.old ? `<s>${rub(p.old)}</s>` : ''}<b data-price>${rub(price)}</b><small>${UNIT[p.u] || 'за шт'}</small></div>
-        <button class="add" aria-label="В корзину: ${esc(p.t)}">+</button>
+        <button class="add" aria-label="${p.m ? 'Выбрать варку' : 'В корзину'}: ${esc(p.t)}">+</button>
       </div>
     </div>
   </article>`;
@@ -136,6 +148,8 @@ $('#q').addEventListener('input', e => {
 function cardClick(e){
   const el = e.target.closest('.p'); if (!el) return;
   const p = findP(el.dataset.id);
+  if (e.target.closest('[data-open]') && !e.target.closest('[data-fav]')) { e.preventDefault(); return openProduct(p); }
+  if (e.target.closest('.add') && p.m) return openProduct(p);
   if (e.target.closest('[data-fav]')) return toggleFav(p, e.target.closest('[data-fav]'));
   const vb = e.target.closest('[data-vi]');
   if (vb) {
@@ -158,30 +172,37 @@ $('#grid').addEventListener('click', cardClick);
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem('rakovar-cart') || '[]'); } catch (_) {}
 const save = () => { try { localStorage.setItem('rakovar-cart', JSON.stringify(cart)); } catch (_) {} };
-function addToCart(p, v){
-  const key = p.id + (v ? '|' + v.n : '');
+function addToCart(p, v, o = {}){
+  const mod = o.mod || null, q = o.q || 1;
+  const key = p.id + (v ? '|' + v.n : '') + (mod ? '|' + mod.n : '');
   const row = cart.find(x => x.key === key);
-  if (row) row.q++;
-  else cart.push({key, t: p.t, v: v ? v.n : '', p: v ? v.p : p.p, u: UNIT[p.u] || 'за шт', img: p.thumb || p.img, q: 1});
+  const boil = !!(mod && /варк/i.test(o.group || '') && !/жив/i.test(mod.n));
+  if (row) row.q += q;
+  else cart.push({key, id: p.id, t: p.t, v: v ? v.n : '', p: v ? v.p : p.p, u: UNIT[p.u] || 'за шт', uc: p.u, step: STEP(p.u), img: p.thumb || p.img, q,
+    m: mod ? (o.group ? o.group + ': ' : '') + modLabel(mod.n) : '', md: mod ? mod.d : 0, boil, big: isBig(p.t)});
+  cart.forEach(x => x.bk = bucketOf(x));
   save(); renderCart(); toast(`«${p.t}» в корзине`);
   $('#cartBtn').classList.remove('bump'); void $('#cartBtn').offsetWidth; $('#cartBtn').classList.add('bump');
 }
 function renderCart(){
-  const n = cart.reduce((s, x) => s + x.q, 0);
+  cart.forEach(x => { x.bk = bucketOf(x); x.step = x.step || 1; });
+  const n = cart.length;
   $('#cartCount').hidden = !n; $('#cartCount').textContent = n;
   $('#cartList').innerHTML = cart.length ? cart.map((x, i) => `
     <div class="ci">
       <img src="${esc(x.img || 'img/logo.webp')}" alt="">
-      <div><b>${esc(x.t)}</b><small>${esc(x.v ? x.v + ' · ' : '')}${rub(x.p)} ${esc(x.u)}</small></div>
-      <div class="qty"><button data-d="-1" data-i="${i}" aria-label="Меньше">−</button><span>${x.q}</span><button data-d="1" data-i="${i}" aria-label="Больше">+</button></div>
+      <div><b>${esc(x.t)}</b><small>${esc(x.v ? x.v + ' · ' : '')}${rub(x.p)} ${esc(x.u)}</small>
+        ${x.m ? `<small class="ci-mod">${esc(x.m)}${x.md ? ` <b>+${rub(x.md)}</b>` : ''}</small>` : ''}
+        ${x.bk ? `<small class="ci-mod">Ведёрко для варки <b>+${rub(x.bk)}</b></small>` : ''}</div>
+      <div class="qty"><button data-d="-1" data-i="${i}" aria-label="Меньше">−</button><span>${esc(fmtQ(x.q, x.uc))}</span><button data-d="1" data-i="${i}" aria-label="Больше">+</button></div>
     </div>`).join('') : '<div class="drawer-empty">Корзина пока пустая.<br>Загляните в «Новинки» или «Акции».</div>';
-  $('#cartSum').textContent = rub(cart.reduce((s, x) => s + x.p * x.q, 0));
+  $('#cartSum').textContent = rub(cart.reduce((s, x) => s + lineSum(x), 0));
   $('#checkout').disabled = !cart.length;
   if (!cart.length) showForm?.(false);
 }
 $('#cartList').addEventListener('click', e => {
   const b = e.target.closest('[data-d]'); if (!b) return;
-  const x = cart[b.dataset.i]; x.q += +b.dataset.d;
+  const x = cart[b.dataset.i]; x.q = Math.round((x.q + b.dataset.d * (x.step || 1)) * 10) / 10;
   if (x.q <= 0) cart.splice(b.dataset.i, 1);
   save(); renderCart();
 });
@@ -208,8 +229,9 @@ form.addEventListener('submit', e => {
   if (!$('#oAgree').checked) { err.textContent = 'Нужно согласие на обработку данных'; err.hidden = false; return; }
   err.hidden = true;
   const how = f.get('how');
-  const lines = cart.map((x, i) => `${i + 1}. ${x.t}${x.v ? ' (' + x.v + ')' : ''} × ${x.q} — ${rub(x.p)} ${x.u}`);
-  const total = cart.reduce((s, x) => s + x.p * x.q, 0);
+  const lines = cart.map((x, i) => `${i + 1}. ${x.t}${x.v ? ' (' + x.v + ')' : ''} — ${fmtQ(x.q, x.uc)} × ${rub(x.p)} ${x.u}`
+    + (x.m ? `\n   ${x.m}${x.md ? ' (+' + rub(x.md) + ')' : ''}` : '') + (x.bk ? `\n   Ведёрко для варки: +${rub(x.bk)}` : ''));
+  const total = cart.reduce((s, x) => s + lineSum(x), 0);
   const date = f.get('date') ? f.get('date').split('-').reverse().join('.') : '';
   const msg = ['Здравствуйте! Заказ с сайта Раковар64:', '', ...lines, '', `Итого примерно: ${rub(total)}`, '',
     `Имя: ${f.get('name') || '—'}`, `Телефон: ${phone}`, `Получение: ${how}`,
@@ -247,6 +269,81 @@ const step = dir => revs.scrollBy({left: dir * (revs.querySelector('.rev').offse
 $('#revPrev').addEventListener('click', () => step(-1));
 $('#revNext').addEventListener('click', () => step(1));
 revs.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+
+/* ---------- карточка товара (окно) ---------- */
+const pm = $('#pm');
+let pmState = null;
+function openProduct(p){
+  if (!p) return;
+  const photos = [p.thumb || p.img, ...(p.ph || []).slice(1)].filter(Boolean);
+  pmState = {p, vi: 0, mi: 0, q: 1, ph: 0, photos};
+  drawer.hidden = true; pm.hidden = false; document.body.classList.add('lock');
+  if (location.hash !== '#product-' + p.id) history.replaceState(null, '', '#product-' + p.id);
+  drawPM();
+}
+function closePM(){ pm.hidden = true; document.body.classList.remove('lock'); if (location.hash.startsWith('#product-')) history.replaceState(null, '', location.pathname + location.search); }
+function drawPM(){
+  const {p, vi, mi, q, ph, photos} = pmState;
+  const v = p.v && p.v.length ? p.v[vi] : null;
+  const g = p.m && p.m[0], mod = g ? g.o[mi] : null;
+  const price = v ? v.p : p.p;
+  const boil = !!(mod && /варк/i.test(g.n) && !/жив/i.test(mod.n));
+  const bucket = boil ? BUCKET(q, isBig(p.t)) : 0;
+  const total = price * q + (mod ? mod.d : 0) + bucket;
+  const cats = p.c.filter(c => c !== 'Новинки' && c !== 'Акции');
+  $('#pmBody').innerHTML = `
+    <div class="pm-gal">
+      <div class="pm-main${pmState.zoom ? ' zoom' : ''}" data-zoom>${photos.length ? `<img src="${esc(photos[ph])}" alt="${esc(p.t)}" onerror="this.onerror=null;this.src='${esc(p.img || 'img/logo.webp')}'">` : '<img class="noimg" src="img/logo.webp" alt="">'}
+        ${photos.length > 1 ? `<button class="pm-nav prev" data-ph="${ph - 1}" aria-label="Предыдущее фото">‹</button><button class="pm-nav next" data-ph="${ph + 1}" aria-label="Следующее фото">›</button>` : ''}
+        <button class="fav${isFav(p.id) ? ' on' : ''}" data-pmfav aria-label="В избранное" aria-pressed="${isFav(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg></button>
+      </div>
+      ${photos.length > 1 ? `<div class="pm-thumbs">${photos.map((s, i) => `<button data-ph="${i}" aria-current="${i === ph}" aria-label="Фото ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="pm-info">
+      ${cats.length ? `<div class="pm-cats">${cats.map(c => `<button data-goto="${esc(c)}" data-pm-close>${esc(c)}</button>`).join('')}</div>` : ''}
+      <h2 id="pmTitle">${esc(p.t)}</h2>
+      <div class="pm-price">${p.old ? `<s>${rub(p.old)}</s>` : ''}<b>${rub(price)}</b><span>${UNIT[p.u] || 'за шт'}</span></div>
+      ${p.d ? `<p class="pm-desc">${esc(p.d)}</p>` : ''}
+      ${v ? `<div class="pm-block"><span class="pm-label">Фасовка</span><div class="vars">${p.v.map((x, i) => `<button aria-pressed="${i === vi}" data-pvi="${i}">${esc(x.n)}</button>`).join('')}</div></div>` : ''}
+      ${g ? `<div class="pm-block"><span class="pm-label">${esc(g.n)}</span><div class="mods" role="radiogroup">${g.o.map((o, i) => `
+        <button role="radio" aria-checked="${i === mi}" data-mi="${i}"><span>${esc(modLabel(o.n))}</span>${o.d ? `<small>+${rub(o.d)}</small>` : ''}</button>`).join('')}</div></div>` : ''}
+      ${p.x ? `<div class="pm-note">${rich(p.x)}</div>` : ''}
+      <div class="pm-buy">
+        <div class="pm-qty"><button data-q="-1" aria-label="Меньше">−</button><span>${esc(fmtQ(q, p.u))}</span><button data-q="1" aria-label="Больше">+</button></div>
+        <div class="pm-total">
+          ${mod && mod.d ? `<small>${esc(modLabel(mod.n))}: +${rub(mod.d)}</small>` : ''}
+          ${bucket ? `<small>Ведёрко для варки: +${rub(bucket)}</small>` : ''}
+          <b>${rub(total)}</b>
+        </div>
+        <button class="btn btn-red" data-pmadd>В корзину</button>
+      </div>
+      ${p.u === 'KGM' || p.u === 'GRM' ? '<p class="note">Цена за вес. Точную сумму назовём при подтверждении заказа.</p>' : ''}
+    </div>`;
+}
+pm.addEventListener('click', e => {
+  if (e.target.closest('[data-pm-close]')) return closePM();
+  if (!pmState) return;
+  const s = pmState, t = e.target;
+  const b = t.closest('[data-ph]'); if (b) { s.ph = (+b.dataset.ph + s.photos.length) % s.photos.length; return drawPM(); }
+  if (t.closest('[data-zoom]') && !t.closest('button')) { s.zoom = !s.zoom; return drawPM(); }
+  if (t.closest('[data-pvi]')) { s.vi = +t.closest('[data-pvi]').dataset.pvi; return drawPM(); }
+  if (t.closest('[data-mi]')) { s.mi = +t.closest('[data-mi]').dataset.mi; return drawPM(); }
+  if (t.closest('[data-q]')) { const st = STEP(s.p.u); s.q = Math.max(st, Math.round((s.q + t.closest('[data-q]').dataset.q * st) * 10) / 10); return drawPM(); }
+  if (t.closest('[data-pmfav]')) { toggleFav(s.p, t.closest('[data-pmfav]')); return renderGrid(); }
+  if (t.closest('[data-pmadd]')) {
+    const p = s.p, v = p.v && p.v.length ? p.v[s.vi] : null, g = p.m && p.m[0];
+    addToCart(p, v, {q: s.q, mod: g ? g.o[s.mi] : null, group: g ? g.n : ''});
+    closePM();
+  }
+});
+addEventListener('keydown', e => {
+  if (pm.hidden || !pmState) return;
+  if (e.key === 'Escape') closePM();
+  if (pmState.photos.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { pmState.ph = (pmState.ph + (e.key === 'ArrowRight' ? 1 : -1) + pmState.photos.length) % pmState.photos.length; drawPM(); }
+});
+const routeProduct = () => { const m = location.hash.match(/^#product-(\w+)$/); if (m && P.length) openProduct(findP(m[1])); };
+addEventListener('hashchange', routeProduct);
 
 /* ---------- слайдер на главном экране ---------- */
 const sl = $('#slider'), track = $('#slides');
@@ -455,7 +552,7 @@ function renderAcc(){
       <details class="ord" ${i === 0 ? 'open' : ''}>
         <summary><div><b>Заказ ${esc(o.num)}</b><small>${esc(fmtDate(o.at))}</small></div><span class="st ${esc(o.status)}">${esc(STATUS[o.status] || o.status)}</span><b class="ord-sum">${rub(o.total)}</b></summary>
         <div class="ord-body">
-          ${o.items.map(x => `<div class="ord-it"><img src="${esc(x.img || 'img/logo.webp')}" alt=""><span>${esc(x.t)}${x.v ? ' · ' + esc(x.v) : ''}</span><small>${x.q} × ${rub(x.p)}</small></div>`).join('')}
+          ${o.items.map(x => `<div class="ord-it"><img src="${esc(x.img || 'img/logo.webp')}" alt=""><span>${esc(x.t)}${x.v ? ' · ' + esc(x.v) : ''}${x.m ? '<br><small>' + esc(x.m) + '</small>' : ''}</span><small>${esc(fmtQ(x.q, x.uc))} × ${rub(x.p)}</small></div>`).join('')}
           <p class="ord-meta">${esc(o.how)}${o.how === 'Доставка' ? ': ' + esc(o.addr) : ''}${o.when ? ' · ' + esc(o.when) : ''}${o.comment ? '<br>Комментарий: ' + esc(o.comment) : ''}</p>
           <button class="btn btn-ink" data-repeat="${i}">Повторить заказ</button>
         </div>
