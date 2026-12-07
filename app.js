@@ -41,13 +41,14 @@ catBtn.addEventListener('click', () => { mega.hidden = !mega.hidden; catBtn.setA
 document.addEventListener('click', e => { if (!mega.hidden && !e.target.closest('#megamenu,#catBtn')) { mega.hidden = true; catBtn.setAttribute('aria-expanded', false); } });
 
 /* ---------- данные ---------- */
-let P = [], C = [], filter = 'Новинки', query = '', limit = PAGE;
+let P = [], C = [], EXTRA = [], filter = 'Новинки', query = '', limit = PAGE;
+const findP = id => P.find(x => x.id === id) || EXTRA.find(x => x.id === id);
 const count = c => P.filter(p => p.c.includes(c)).length;
 
 Promise.all([fetch('data/categories.json').then(r => r.json()), fetch('data/products.json').then(r => r.json())])
   .then(([cats, prods]) => {
     C = cats; P = prods.filter(p => p.p > 0);
-    renderCats(); renderTabs(); renderGrid();
+    renderCats(); renderTabs(); renderGrid(); renderNY();
   })
   .catch(() => { $('#grid').innerHTML = '<div class="grid-empty">Не удалось загрузить товары. Обновите страницу.</div>'; });
 
@@ -132,9 +133,9 @@ $('#q').addEventListener('input', e => {
 });
 
 /* карточка: выбор фасовки и добавление */
-$('#grid').addEventListener('click', e => {
+function cardClick(e){
   const el = e.target.closest('.p'); if (!el) return;
-  const p = P.find(x => x.id === el.dataset.id);
+  const p = findP(el.dataset.id);
   if (e.target.closest('[data-fav]')) return toggleFav(p, e.target.closest('[data-fav]'));
   const vb = e.target.closest('[data-vi]');
   if (vb) {
@@ -150,7 +151,8 @@ $('#grid').addEventListener('click', e => {
     add.classList.add('ok'); add.textContent = '✓';
     setTimeout(() => { add.classList.remove('ok'); add.textContent = '+'; }, 1100);
   }
-});
+}
+$('#grid').addEventListener('click', cardClick);
 
 /* ---------- корзина ---------- */
 let cart = [];
@@ -282,6 +284,58 @@ document.addEventListener('visibilitychange', () => pause(document.hidden));
 addEventListener('resize', () => track.scrollTo({left: cur * track.clientWidth}));
 markSlide();
 
+
+/* ---------- к новогоднему столу ----------
+   Подборку меняйте здесь: id товаров из data/products.json.
+   Если у товара несколько фасовок отдельными позициями, перечислите их в группе — получится одна карточка с выбором веса. */
+const NY = [
+  {group: ['286893276293', '723413327723', '944982515603'], id: 'ny-osetr', t: 'Икра осётра с/с', d: 'Чёрная икра, баночки 50, 100 и 250 г', k: 'caviar'},
+  {group: ['377214390473', '148275464033', '930702855453'], id: 'ny-sterlet', t: 'Икра стерляди с/с', d: 'Чёрная икра, баночки 50, 100 и 250 г', k: 'caviar'},
+  {id: '297400070123', k: 'caviar', d: 'Красная икра, 200 г'},
+  {id: '712072403833', k: 'sea'},
+  {id: '146331981933', k: 'sea', d: 'Для салатов и закусок'},
+  {id: '748821062152', k: 'sea', d: 'Крупная, 70–90 шт в кг'},
+  {id: '405418111752', k: 'sea'},
+  {id: '336579782092', k: 'sea'},
+  {id: '915280023762', k: 'fish', d: 'Нарезка, готова к подаче'},
+  {id: '824719578632', k: 'fish'},
+  {id: '816184531922', k: 'fish'},
+  {id: '333788507563', k: 'snack'},
+  {id: '815802934723', k: 'snack'}
+];
+const NY_TABS = [['all', 'Всё'], ['caviar', 'Икра'], ['sea', 'Крабы и креветки'], ['fish', 'Рыба'], ['snack', 'Салаты']];
+let nyList = [], nyTab = 'all';
+function renderNY(){
+  nyList = NY.map(x => {
+    if (x.group) {
+      const items = x.group.map(id => P.find(p => p.id === id)).filter(Boolean);
+      if (!items.length) return null;
+      const g = {...items[0], id: x.id, t: x.t, d: x.d, k: x.k, v: items.map(p => ({n: p.d.replace(/гр$/, ' г'), p: p.p}))};
+      EXTRA.push(g); return g;
+    }
+    const p = P.find(p => p.id === x.id);
+    return p ? {...p, d: x.d || p.d, k: x.k} : null;
+  }).filter(Boolean);
+  nyList.forEach(p => { if (!EXTRA.some(x => x.id === p.id)) EXTRA.push(p); });
+  $('#nyTabs').innerHTML = NY_TABS.filter(([k]) => k === 'all' || nyList.some(p => p.k === k))
+    .map(([k, n]) => `<button class="tab" role="tab" data-ny="${k}" aria-selected="${k === nyTab}">${n}</button>`).join('');
+  drawNY();
+}
+function drawNY(){
+  const list = nyList.filter(p => nyTab === 'all' || p.k === nyTab);
+  $('#nyRow').innerHTML = list.map(card).join('');
+  $('#nyRow').scrollTo({left: 0});
+}
+$('#nyTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-ny]'); if (!b) return;
+  nyTab = b.dataset.ny; $('#nyTabs').querySelectorAll('[data-ny]').forEach(x => x.setAttribute('aria-selected', x === b)); drawNY();
+});
+$('#nyRow').addEventListener('click', cardClick);
+const nyStep = d => { const c = $('#nyRow .p'); if (c) $('#nyRow').scrollBy({left: d * (c.offsetWidth + 14) * 2, behavior: calm ? 'auto' : 'smooth'}); };
+$('#nyPrev').addEventListener('click', () => nyStep(-1));
+$('#nyNext').addEventListener('click', () => nyStep(1));
+$('#nyRow').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') nyStep(-1); if (e.key === 'ArrowRight') nyStep(1); });
+
 /* ---------- личный кабинет ----------
    Сейчас аккаунты хранятся в браузере покупателя (localStorage).
    Для общих аккаунтов на всех устройствах замените функции store.* на запросы к Supabase (см. README). */
@@ -410,11 +464,11 @@ function renderAcc(){
     }));
   }
   if (accTab === 'fav') {
-    const list = (u.fav || []).map(id => P.find(p => p.id === id)).filter(Boolean);
+    const list = (u.fav || []).map(findP).filter(Boolean);
     m.innerHTML = `<h3>Избранное</h3>` + (list.length ? `<div class="grid fav-grid">${list.map(card).join('')}</div>` : `<div class="acc-empty"><p>Нажмите на сердечко на карточке товара, чтобы сохранить его здесь.</p><button class="btn btn-red" data-acc-close data-goto="Новинки">Смотреть новинки</button></div>`);
     m.querySelector('.fav-grid')?.addEventListener('click', e => {
       const el = e.target.closest('.p'); if (!el) return;
-      const p = P.find(x => x.id === el.dataset.id);
+      const p = findP(el.dataset.id);
       if (e.target.closest('[data-fav]')) { toggleFav(p, e.target.closest('[data-fav]')); renderAcc(); renderGrid(); return; }
       const vb = e.target.closest('[data-vi]');
       if (vb) { el.querySelectorAll('[data-vi]').forEach(b => b.setAttribute('aria-pressed', b === vb)); el.querySelector('[data-price]').textContent = rub(p.v[vb.dataset.vi].p); return; }
