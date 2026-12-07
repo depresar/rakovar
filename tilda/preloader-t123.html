@@ -1,0 +1,45 @@
+<!-- Прелоадер Раковар64 для Тильды.
+     Вставить в блок T123 «HTML-код» САМЫМ ПЕРВЫМ блоком страницы
+     (или в Настройки сайта → Ещё → HTML-код для вставки внутрь HEAD — тогда на всех страницах). -->
+<style>
+#rk-pre{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#fff;transition:opacity .5s ease,visibility .5s}
+#rk-pre.rk-done{opacity:0;visibility:hidden}
+#rk-pre .rk-in{display:flex;flex-direction:column;align-items:center;gap:22px;width:260px}
+#rk-pre .rk-logo{position:relative;animation:rkBob 1.6s ease-in-out infinite}
+#rk-pre .rk-logo img{width:200px;height:auto;display:block}
+#rk-pre .rk-b{position:absolute;bottom:6px;width:10px;height:10px;border-radius:50%;background:rgba(196,22,28,.3);opacity:0;animation:rkRise 1.8s ease-in infinite}
+#rk-pre .rk-b:nth-child(2){left:18%}#rk-pre .rk-b:nth-child(3){left:42%;animation-delay:.45s;width:7px;height:7px}
+#rk-pre .rk-b:nth-child(4){left:64%;animation-delay:.9s}#rk-pre .rk-b:nth-child(5){left:84%;animation-delay:1.3s;width:6px;height:6px}
+#rk-pre .rk-bar{width:100%;height:4px;border-radius:4px;background:#d7e7f0;overflow:hidden}
+#rk-pre .rk-bar i{display:block;height:100%;width:0;background:#c4161c;border-radius:4px;transition:width .25s}
+#rk-pre p{margin:0;font:14px/1.4 Manrope,Arial,sans-serif;color:#5e6872}
+#rk-pre p b{color:#14181d}
+@keyframes rkBob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+@keyframes rkRise{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#rk-pre *{animation:none!important}}
+</style>
+<div id="rk-pre">
+  <div class="rk-in">
+    <!-- замените src на ссылку логотипа, загруженного в Тильду -->
+    <div class="rk-logo"><img src="https://static.tildacdn.com/tild6136-6166-4461-b730-643463613936/Group_210.svg" alt="Раковар64"><span class="rk-b"></span><span class="rk-b"></span><span class="rk-b"></span><span class="rk-b"></span></div>
+    <div class="rk-bar"><i></i></div>
+    <p>Достаём свежий улов… <b>0%</b></p>
+  </div>
+</div>
+<script>
+(function(){
+  var pre=document.getElementById('rk-pre'),bar=pre.querySelector('.rk-bar i'),pct=pre.querySelector('p b');
+  var shown=0,target=15,t0=Date.now(),done=false;
+  function tick(){
+    shown+=(target-shown)*0.18;var v=Math.min(100,Math.round(shown));
+    bar.style.width=v+'%';pct.textContent=v+'%';
+    if(v>=100){if(!done){done=true;setTimeout(function(){pre.className='rk-done';},Math.max(0,900-(Date.now()-t0)));}return;}
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  var grow=setInterval(function(){if(target<90)target+=7;},200);
+  function end(){clearInterval(grow);target=100;}
+  window.addEventListener('load',end);
+  setTimeout(end,4000); /* не держим посетителя дольше 4 секунд */
+})();
+</script>

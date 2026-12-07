@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Раковар64 — новый дизайн</title>
+<meta name="description" content="Раки, креветки и морепродукты в Саратове. Свежая рыба, икра, деликатесы и полуфабрикаты с доставкой.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-loading">
+
+<!-- ПРЕЛОАДЕР -->
+<div class="pre" id="pre" aria-hidden="true">
+  <div class="pre-in">
+    <div class="pre-pot">
+      <img src="img/logo.webp" alt="" width="222" height="112">
+      <span class="b b1"></span><span class="b b2"></span><span class="b b3"></span><span class="b b4"></span>
+    </div>
+    <div class="pre-bar"><i id="preBar"></i></div>
+    <p class="pre-txt">Достаём свежий улов… <b id="prePct">0%</b></p>
+  </div>
+</div>
+
+<!-- ВЕРХНЯЯ ПОЛОСА -->
+<div class="topbar band">
+  <div class="wrap topbar-in">
+    <span class="tb-item"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>Саратов, ул. Рабочая 114/44</span>
+    <span class="tb-item"><i class="dot"></i>Ежедневно 10:00–22:00</span>
+    <span class="tb-note">Наличие товара уточняйте по телефону</span>
+    <span class="tb-soc">
+      <a href="https://t.me/rakovar_sar64" aria-label="Telegram">TG</a>
+      <a href="https://vk.com/public211024516" aria-label="ВКонтакте">VK</a>
+      <a href="https://max.ru/join/V0XC_ChXlVZLYxSxByO7Gjr_vAJt78xpiMaYESeaXxo" aria-label="MAX">MAX</a>
+    </span>
+  </div>
+</div>
+
+<!-- ШАПКА -->
+<header class="hdr band" id="hdr">
+  <div class="wrap hdr-in">
+    <a href="#" class="logo" aria-label="Раковар64 — на главную"><img src="img/logo.webp" alt="Раковар64" width="111" height="56"></a>
+    <button class="btn btn-red btn-cat" id="catBtn" aria-expanded="false" aria-controls="megamenu">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Каталог
+    </button>
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Найти: форель, икра, креветки…" autocomplete="off">
+    </label>
+    <nav class="nav">
+      <a href="#showcase" data-tab="Акции">Акции</a>
+      <a href="#delivery">Доставка</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="hdr-phone" href="tel:+79372253578"><span>+7 (937) 225-35-78</span><small>Заказ и наличие</small></a>
+    <button class="cart-btn" id="cartBtn" aria-label="Корзина">
+      <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
+      <b id="cartCount" hidden>0</b>
+    </button>
+  </div>
+  <div class="mega" id="megamenu" hidden>
+    <div class="wrap mega-in" id="megaList"></div>
+  </div>
+</header>
+
+<main>
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<section class="hero band">
+  <div class="wrap hero-grid">
+    <div class="hero-head">
+      <h1>Свежие раки и&nbsp;морепродукты в&nbsp;Саратове</h1>
+      <div class="hero-side">
+        <p>Охлаждённая форель из Карелии, икра, деликатесы и полуфабрикаты. Доставим по Саратову или соберём к самовывозу.</p>
+        <div class="hero-cta">
+          <a href="#showcase" class="btn btn-red">Смотреть каталог</a>
+          <a href="#crayfish" class="btn btn-line">Заказать раков</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="img/hero.webp" alt="Крабы, креветки, икра, форель, мидии и пельмени на витрине Раковара" fetchpriority="high">
+    </div>
+    <div class="facts">
+      <div class="fact"><b>5,0 <span class="stars">★★★★★</span></b><span>3440 отзывов на Яндекс Картах</span></div>
+      <div class="fact"><b>от 200 ₽</b><span>доставка по Саратову, Энгельс — от 450 ₽</span></div>
+      <div class="fact"><b>700+ товаров</b><span>рыба, морепродукты, икра, полуфабрикаты</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ПРОМО -->
+<section class="band promo-band" id="crayfish">
+  <div class="wrap promo">
+    <article class="promo-card promo-red">
+      <div class="promo-txt">
+        <span class="tag">Раки</span>
+        <h2>Сварим или отдадим живыми</h2>
+        <p>Закажите варку со специями к нужному времени или заберите раков живыми.</p>
+        <button class="btn btn-white" data-goto="Раки">Выбрать раков</button>
+      </div>
+      <img src="img/promo-raki.webp" alt="Варёные и живые раки">
+    </article>
+    <article class="promo-card promo-ice">
+      <div class="promo-txt">
+        <span class="tag tag-blue">Предзаказ</span>
+        <h2>Охлаждённая форель из&nbsp;Карелии</h2>
+        <p>Тушки 2–2,5 кг и 3–6 кг. Разделаем на филе и стейки по вашему пожеланию.</p>
+        <button class="btn btn-ink" data-goto="Охлажденная рыба">Оформить предзаказ</button>
+      </div>
+      <img src="img/promo-trout.webp" alt="Охлаждённая форель, филе и стейки">
+    </article>
+  </div>
+</section>
+
+<!-- КАТЕГОРИИ -->
+<section class="band" id="catalog">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Разделы каталога</h2>
+      <a href="#showcase" class="more-link">Весь ассортимент →</a>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<!-- ВИТРИНА -->
+<section class="band ice-band" id="showcase">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="showTitle">Новинки</h2>
+      <span class="sec-sub" id="showCount"></span>
+    </div>
+    <div class="tabs-wrap"><div class="tabs" id="tabs" role="tablist"></div></div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="grid-empty" id="empty" hidden>Ничего не нашлось. Попробуйте другое слово или позвоните: +7 (937) 225-35-78</div>
+    <div class="grid-more"><button class="btn btn-line" id="moreBtn" hidden>Показать ещё</button></div>
+  </div>
+</section>
+
+<!-- ДОСТАВКА -->
+<section class="band" id="delivery">
+  <div class="wrap deliv">
+    <div class="deliv-txt">
+      <h2>Доставка по Саратову</h2>
+      <p>Стоимость считаем по расстоянию от магазина на ул. Рабочей. После оформления заказа менеджер перезвонит, подтвердит наличие и точную сумму доставки.</p>
+      <ol class="steps">
+        <li><b>Соберите корзину</b> на сайте или позвоните нам</li>
+        <li><b>Укажите телефон</b> или мессенджер: Telegram, WhatsApp, MAX</li>
+        <li><b>Выберите день и время</b> доставки или самовывоза</li>
+      </ol>
+    </div>
+    <div class="tariffs">
+      <div class="tariff-col">
+        <h3>По расстоянию</h3>
+        <div class="row"><span>До 2 км</span><b>200 ₽</b></div>
+        <div class="row"><span>2–4 км</span><b>250 ₽</b></div>
+        <div class="row"><span>4–6 км</span><b>300 ₽</b></div>
+        <div class="row"><span>От 15 км</span><b>50 ₽/км</b></div>
+      </div>
+      <div class="tariff-col">
+        <h3>Районы и пригород</h3>
+        <div class="row"><span>Заводской, Ленинский, Юбилейный</span><b>от 350 ₽</b></div>
+        <div class="row"><span>Энгельс</span><b>от 450 ₽</b></div>
+        <div class="row muted"><span>Самовывоз, ул. Рабочая 114/44</span><b>0 ₽</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ОТЗЫВЫ -->
+<section class="band ice-band" id="reviews">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Нас выбирают за свежесть</h2>
+      <div class="slider-nav">
+        <button class="arrow" id="revPrev" aria-label="Предыдущий отзыв">←</button>
+        <button class="arrow" id="revNext" aria-label="Следующий отзыв">→</button>
+      </div>
+    </div>
+    <div class="rev-row">
+      <div class="rating">
+        <span>Яндекс Карты</span>
+        <b>5,0</b>
+        <i class="stars">★★★★★</i>
+        <p>3440 отзывов</p>
+        <a class="btn btn-ink" href="https://yandex.ru/maps/?text=Раковар%20Саратов%20Рабочая%20114">Оставить отзыв</a>
+      </div>
+      <div class="revs" id="revs" tabindex="0"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ВОПРОСЫ -->
+<section class="band" id="faq">
+  <div class="wrap faq-grid">
+    <h2>Покупателям</h2>
+    <div class="faq">
+      <details open><summary>Как оформить заказ?</summary><p>Добавьте товары в корзину и нажмите «Оформить». Укажите действующий телефон или мессенджер (Telegram, WhatsApp, MAX), день и удобное время. Мы свяжемся с вами, подтвердим наличие и стоимость доставки.</p></details>
+      <details><summary>Как оплатить?</summary><p>Способы оплаты уточнит менеджер при подтверждении заказа.</p></details>
+      <details><summary>Почему цена указана за килограмм?</summary><p>Рыба и морепродукты продаются на вес. Итоговая сумма зависит от точного веса и будет названа при подтверждении заказа.</p></details>
+      <details><summary>Есть подарочные сертификаты?</summary><p>Да, сертификаты можно купить в магазине или заказать на сайте в разделе «Подарочные сертификаты».</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- КОНТАКТЫ -->
+<section class="band contacts-band" id="contacts">
+  <div class="wrap contacts">
+    <div>
+      <h2>Приходите в магазин</h2>
+      <p class="addr">г. Саратов, ул. Рабочая 114/44<br>Ежедневно с 10:00 до 22:00</p>
+      <a class="btn btn-white" href="https://yandex.ru/maps/?text=Саратов%2C%20ул.%20Рабочая%20114%2F44">Построить маршрут</a>
+    </div>
+    <div class="phones">
+      <a href="tel:+79372253578">+7 (937) 225-35-78</a>
+      <a href="tel:+79027170999">+7 (902) 717-09-99</a>
+      <a href="tel:+79027170888">+7 (902) 717-08-88</a>
+      <a href="tel:+79272779141">+7 (927) 277-91-41</a>
+    </div>
+    <div class="msg">
+      <p>Напишите нам</p>
+      <a href="https://t.me/rakovar_sar64">Telegram</a>
+      <a href="https://vk.com/public211024516">ВКонтакте</a>
+      <a href="https://max.ru/join/V0XC_ChXlVZLYxSxByO7Gjr_vAJt78xpiMaYESeaXxo">MAX</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band ftr">
+  <div class="wrap ftr-in">
+    <img src="img/logo.webp" alt="Раковар64" width="111" height="56">
+    <div class="ftr-links"><a href="#">Политика конфиденциальности</a><a href="#">Обработка данных</a><a href="#">Договор-оферта</a></div>
+    <p>ИП Бульенщиков Сергей Александрович · ОГРН 322645700043011<br>© 2026 Раковар64</p>
+  </div>
+</footer>
+
+<!-- КОРЗИНА -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-bg" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-label="Корзина">
+    <div class="drawer-head"><h3>Корзина</h3><button class="x" data-close aria-label="Закрыть">×</button></div>
+    <div class="drawer-list" id="cartList"></div>
+    <div class="drawer-foot">
+      <div class="sum"><span>Итого, примерно</span><b id="cartSum">0 ₽</b></div>
+      <p class="note">Весовые товары пересчитаем по точному весу. Доставка — от 200 ₽.</p>
+      <button class="btn btn-red btn-wide" id="checkout">Оформить заказ</button>
+      <p class="ok" id="okMsg" hidden>Это демо-версия: на Тильде здесь откроется стандартная форма заказа.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
