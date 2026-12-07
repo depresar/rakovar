@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Раковар64 — новый дизайн</title>
+<title>Раковар64 — раки, креветки и морепродукты в Саратове</title>
 <meta name="description" content="Раки, креветки и морепродукты в Саратове. Свежая рыба, икра, деликатесы и полуфабрикаты с доставкой.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,7 +234,6 @@
 <footer class="band ftr">
   <div class="wrap ftr-in">
     <img src="img/logo.webp" alt="Раковар64" width="111" height="56">
-    <div class="ftr-links"><a href="#">Политика конфиденциальности</a><a href="#">Обработка данных</a><a href="#">Договор-оферта</a></div>
     <p>ИП Бульенщиков Сергей Александрович · ОГРН 322645700043011<br>© 2026 Раковар64</p>
   </div>
 </footer>
@@ -249,8 +248,33 @@
       <div class="sum"><span>Итого, примерно</span><b id="cartSum">0 ₽</b></div>
       <p class="note">Весовые товары пересчитаем по точному весу. Доставка — от 200 ₽.</p>
       <button class="btn btn-red btn-wide" id="checkout">Оформить заказ</button>
-      <p class="ok" id="okMsg" hidden>Это демо-версия: на Тильде здесь откроется стандартная форма заказа.</p>
     </div>
+    <form class="order" id="order" hidden novalidate>
+      <button type="button" class="back" id="orderBack">← Назад к корзине</button>
+      <label for="oName">Имя</label>
+      <input id="oName" name="name" autocomplete="name" placeholder="Как к вам обращаться">
+      <label for="oPhone">Телефон *</label>
+      <input id="oPhone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required>
+      <div class="seg" role="radiogroup" aria-label="Способ получения">
+        <label><input type="radio" name="how" value="Доставка" checked><span>Доставка</span></label>
+        <label><input type="radio" name="how" value="Самовывоз"><span>Самовывоз</span></label>
+      </div>
+      <div id="addrBox">
+        <label for="oAddr">Адрес доставки</label>
+        <input id="oAddr" name="addr" autocomplete="street-address" placeholder="Улица, дом, квартира">
+      </div>
+      <p class="note" id="pickNote" hidden>Заберёте в магазине: ул. Рабочая 114/44, 10:00–22:00</p>
+      <div class="two">
+        <div><label for="oDate">Дата</label><input id="oDate" name="date" type="date"></div>
+        <div><label for="oTime">Время</label><input id="oTime" name="time" type="time" min="10:00" max="22:00"></div>
+      </div>
+      <label for="oComment">Комментарий</label>
+      <textarea id="oComment" name="comment" rows="2" placeholder="Например: разделать форель на филе"></textarea>
+      <label class="check"><input type="checkbox" id="oAgree" checked> Согласен на обработку персональных данных</label>
+      <p class="err" id="orderErr" hidden></p>
+      <button class="btn btn-red btn-wide" type="submit">Отправить заказ в WhatsApp</button>
+      <p class="note">Откроется WhatsApp с готовым сообщением, останется нажать «Отправить». Или позвоните: <a href="tel:+79372253578"><b>+7 (937) 225-35-78</b></a></p>
+    </form>
   </aside>
 </div>
 

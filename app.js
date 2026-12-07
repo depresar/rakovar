@@ -6,6 +6,7 @@ const UNIT = {KGM:'за кг', GRM:'за 100 г', NMP:'за шт', PCE:'за ш�
 const TABS = ['Новинки','Акции','Раки','Крабы','Икра','Креветки','Хвосты креветок','Охлажденная рыба','Слабосолёная рыба','Стейки рыбы','Филе рыбы','Копченая продукция','Вяленая продукция','Полуфабрикаты'];
 const BIG = ['Раки','Икра'];
 const PAGE = 8;
+const WA_PHONE = '79372253578'; // номер WhatsApp магазина, на который уходят заказы
 
 /* ---------- прелоадер ---------- */
 const pre = $('#pre'), bar = $('#preBar'), pct = $('#prePct');
@@ -80,7 +81,7 @@ function card(p){
   const img = p.thumb || p.img;
   return `<article class="p" data-id="${esc(p.id)}">
     <div class="p-img">
-      ${img ? `<img src="${esc(img)}" alt="${esc(p.t)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.img)}'">` : ''}
+      ${img ? `<img src="${esc(img)}" alt="${esc(p.t)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.img || 'img/logo.webp')}'">` : '<img class="noimg" src="img/logo.webp" alt="">'}
       ${isSale ? '<span class="badge">Акция</span>' : isNew ? '<span class="badge new">Новинка</span>' : ''}
     </div>
     <div class="p-body">
@@ -166,12 +167,13 @@ function renderCart(){
   $('#cartCount').hidden = !n; $('#cartCount').textContent = n;
   $('#cartList').innerHTML = cart.length ? cart.map((x, i) => `
     <div class="ci">
-      <img src="${esc(x.img)}" alt="">
+      <img src="${esc(x.img || 'img/logo.webp')}" alt="">
       <div><b>${esc(x.t)}</b><small>${esc(x.v ? x.v + ' · ' : '')}${rub(x.p)} ${esc(x.u)}</small></div>
       <div class="qty"><button data-d="-1" data-i="${i}" aria-label="Меньше">−</button><span>${x.q}</span><button data-d="1" data-i="${i}" aria-label="Больше">+</button></div>
     </div>`).join('') : '<div class="drawer-empty">Корзина пока пустая.<br>Загляните в «Новинки» или «Акции».</div>';
   $('#cartSum').textContent = rub(cart.reduce((s, x) => s + x.p * x.q, 0));
   $('#checkout').disabled = !cart.length;
+  if (!cart.length) showForm?.(false);
 }
 $('#cartList').addEventListener('click', e => {
   const b = e.target.closest('[data-d]'); if (!b) return;
@@ -180,10 +182,41 @@ $('#cartList').addEventListener('click', e => {
   save(); renderCart();
 });
 const drawer = $('#drawer');
-$('#cartBtn').addEventListener('click', () => { drawer.hidden = false; $('#okMsg').hidden = true; });
+const panel = drawer.querySelector('.drawer-panel');
+const showForm = on => { panel.classList.toggle('form-mode', on); $('#order').hidden = !on; $('.drawer-head h3').textContent = on ? 'Оформление заказа' : 'Корзина'; };
+$('#cartBtn').addEventListener('click', () => { drawer.hidden = false; showForm(false); });
 drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) drawer.hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape') { drawer.hidden = true; mega.hidden = true; } });
-$('#checkout').addEventListener('click', () => { $('#okMsg').hidden = false; });
+$('#checkout').addEventListener('click', () => { if (cart.length) showForm(true); });
+$('#orderBack').addEventListener('click', () => showForm(false));
+const form = $('#order');
+const today = new Date(); const pad = n => String(n).padStart(2, '0');
+$('#oDate').min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+form.addEventListener('change', e => {
+  if (e.target.name === 'how') { const d = e.target.value === 'Доставка'; $('#addrBox').hidden = !d; $('#pickNote').hidden = d; }
+});
+$('#oPhone').addEventListener('input', e => e.target.classList.remove('bad'));
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(form), err = $('#orderErr');
+  const phone = String(f.get('phone') || '').trim();
+  if (phone.replace(/\D/g, '').length < 10) { $('#oPhone').classList.add('bad'); err.textContent = 'Укажите телефон, чтобы мы могли подтвердить заказ'; err.hidden = false; $('#oPhone').focus(); return; }
+  if (!$('#oAgree').checked) { err.textContent = 'Нужно согласие на обработку данных'; err.hidden = false; return; }
+  err.hidden = true;
+  const how = f.get('how');
+  const lines = cart.map((x, i) => `${i + 1}. ${x.t}${x.v ? ' (' + x.v + ')' : ''} × ${x.q} — ${rub(x.p)} ${x.u}`);
+  const total = cart.reduce((s, x) => s + x.p * x.q, 0);
+  const date = f.get('date') ? f.get('date').split('-').reverse().join('.') : '';
+  const msg = ['Здравствуйте! Заказ с сайта Раковар64:', '', ...lines, '', `Итого примерно: ${rub(total)}`, '',
+    `Имя: ${f.get('name') || '—'}`, `Телефон: ${phone}`, `Получение: ${how}`,
+    how === 'Доставка' ? `Адрес: ${f.get('addr') || '—'}` : 'Адрес магазина: ул. Рабочая 114/44',
+    `Когда: ${[date, f.get('time')].filter(Boolean).join(' ') || 'как можно скорее'}`,
+    f.get('comment') ? `Комментарий: ${f.get('comment')}` : ''].filter(s => s !== null).join('\n');
+  const a = document.createElement('a');
+  a.href = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(msg.trim());
+  a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Открываем WhatsApp…');
+});
 renderCart();
 
 let tt;
