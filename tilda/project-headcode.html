@@ -1,0 +1,145 @@
+<!-- Раковар64: зимний снег поверх сайта (все страницы). Мелкие снежинки падают сверху вниз; на ПК слегка тянутся за мышкой. На логотипе — неподвижная снежная шапка. Не мешает кликам, бережёт батарею, выключается при «уменьшении движения». -->
+<style>
+.rk-snowcap{position:relative;display:inline-block;line-height:0;vertical-align:middle;max-width:100%}
+.rk-snowcap::after{content:"";position:absolute;left:0;top:-7.143%;width:100%;height:107.143%;background:url(https://static.tildacdn.com/tila3839-6232-4439-a563-613363613439/logo-snow-v2.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+</style>
+<script>
+(function () {
+  if (window.__rkSnow) return; window.__rkSnow = 1;
+
+  /* ---------- снежная шапка на всех логотипах ---------- */
+  function isLogo(img) {
+    var s = (img.getAttribute('src') || '') + ' ' + (img.getAttribute('data-original') || '');
+    return s.indexOf('tila3465-6531-4432-b637-616136646361') > -1 && s.indexOf('logo') > -1;
+  }
+  function capLogos(root) {
+    var imgs = (root.querySelectorAll ? root : document).querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.__rkCap || !isLogo(img)) continue;
+      img.__rkCap = 1;
+      var p = img.parentNode; if (!p || (p.classList && p.classList.contains('rk-snowcap'))) continue;
+      var w = document.createElement('span'); w.className = 'rk-snowcap';
+      p.insertBefore(w, img); w.appendChild(img);
+    }
+  }
+  function startCaps() {
+    capLogos(document);
+    try {
+      new MutationObserver(function (m) {
+        for (var i = 0; i < m.length; i++) for (var j = 0; j < m[i].addedNodes.length; j++) {
+          var n = m[i].addedNodes[j];
+          if (n.nodeType === 1) { if (n.tagName === 'IMG') capLogos(n.parentNode || document); else capLogos(n); }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  /* ---------- падающий снег ---------- */
+  var reduced = false;
+  try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function startSnow() {
+    var cv = document.createElement('canvas');
+    cv.id = 'rkSnow'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:30;opacity:0;transition:opacity 1.5s ease';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d'); if (!ctx) return;
+    var W = 0, H = 0, DPR = 1, flakes = [], sprites = [], wind = 0, windT = 0, lastY = window.scrollY || 0, scrollV = 0, raf = 0, last = 0;
+
+    var gx = 0, gy = 1, gspd = 1, hasTilt = false, mouseW = 0, tMouseW = 0;
+
+    window.addEventListener('mousemove', function (e) { if (!hasTilt && W) tMouseW = ((e.clientX / W) - 0.5) * 36; }, { passive: true });
+
+    /* мелкие неровные снежинки, как крупа */
+    function sprite(r) {
+      var d = Math.ceil(r * 2 + 3), s = document.createElement('canvas'); s.width = s.height = d * DPR;
+      var c = s.getContext('2d'); c.scale(DPR, DPR); c.fillStyle = 'rgba(232,235,238,1)';
+      for (var k = 0; k < 3; k++) {
+        c.beginPath();
+        c.arc(d / 2 + (Math.random() - .5) * r * .7, d / 2 + (Math.random() - .5) * r * .7, r * (.55 + Math.random() * .35), 0, 6.2832);
+        c.fill();
+      }
+      return { img: s, d: d };
+    }
+    function makeSprites() { sprites = []; for (var i = 0; i < 9; i++) sprites.push(sprite(.75 + (i % 3) * .45 + Math.random() * .2)); }
+    function flake(x, y) {
+      var z = Math.random();
+      return { x: x, y: y, z: z, s: sprites[Math.min(8, Math.floor(z * 9))], v: 22 + z * 34 + Math.random() * 8,
+        sw: 6 + Math.random() * 14, ph: Math.random() * 6.28, fr: .5 + Math.random() * .9, a: .45 + z * .5 };
+    }
+    function respawn() {
+      var ax = Math.abs(gx), ay = Math.abs(gy), M = 20;
+      if (Math.random() * (ax + ay) < ay) return flake(Math.random() * W, gy > 0 ? -M : H + M);
+      return flake(gx > 0 ? -M : W + M, Math.random() * H);
+    }
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      makeSprites();
+      var n = Math.round(Math.min(W < 700 ? 40 : 70, W * H / (W < 700 ? 7000 : 16000)));
+      flakes.length = 0; for (var i = 0; i < n; i++) flakes.push(flake(Math.random() * W, Math.random() * H));
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+      var ux = 0, uy = 1;
+      mouseW += (tMouseW - mouseW) * Math.min(1, dt * 1.5);
+      windT += dt; wind = (hasTilt ? .3 : 1) * (Math.sin(windT * .13) * 12 + Math.sin(windT * .41) * 5) + mouseW;
+      var y = window.scrollY || 0; scrollV += ((y - lastY) - scrollV) * .2; lastY = y;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.ph += f.fr * dt;
+        var sway = Math.sin(f.ph) * f.sw, sp = f.v * gspd;
+        f.x += (ux * sp - uy * sway + wind * (.4 + f.z)) * dt;
+        f.y += (uy * sp + ux * sway) * dt - scrollV * (.1 + f.z * .3);
+        if (f.x < -30 || f.x > W + 30 || f.y < -60 || f.y > H + 30) { flakes[i] = respawn(); continue; }
+        ctx.globalAlpha = f.a;
+        var h = f.s.d / 2;
+        ctx.drawImage(f.s.img, f.x - h, f.y - h, f.s.d, f.s.d);
+      }
+      ctx.globalAlpha = 1;
+    }
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 200); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+    });
+    resize(); raf = requestAnimationFrame(frame);
+    setTimeout(function () { cv.style.opacity = '1'; }, 300);
+  }
+
+  function start() { startCaps(); if (!reduced) startSnow(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<style>
+@media (max-width:760px){
+.rk-header .hdr.is-fixed{transition:transform .3s ease,border-color .2s}
+.rk-header .hdr.is-fixed.rk-hdr-hide{transform:translateY(calc(-100% - 12px))}
+}
+</style>
+<script>
+(function () {
+  /* мобильная шапка: прячется при прокрутке вниз, появляется при прокрутке вверх */
+  var mq = window.matchMedia ? matchMedia('(max-width:760px)') : null;
+  var hdr = null, lastY = window.scrollY || 0, hidden = false;
+  function get() { return (hdr && hdr.isConnected) ? hdr : (hdr = document.querySelector('.rk-header .hdr.is-fixed')); }
+  function set(h) { var e = get(); if (!e || h === hidden) return; hidden = h; e.classList.toggle('rk-hdr-hide', h); }
+  function busy(e) {
+    var a = document.activeElement;
+    return a && e.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  }
+  addEventListener('scroll', function () {
+    var y = window.scrollY || 0, dy = y - lastY, e = get();
+    lastY = y;
+    if (!e) return;
+    if (!mq || !mq.matches || y < e.offsetHeight + 20 || busy(e)) { set(false); return; }
+    if (dy > 6) set(true); else if (dy < -6) set(false);
+  }, { passive: true });
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { set(false); });
+})();
+</script>
