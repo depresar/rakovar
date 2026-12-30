@@ -143,3 +143,58 @@
   if (mq && mq.addEventListener) mq.addEventListener('change', function () { set(false); });
 })();
 </script>
+<!-- Раковар64: праздничный режим работы (поп-ап до 2 января 2027, закрывается крестиком и больше не показывается) -->
+<style>
+.rk-ny{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s ease}
+.rk-ny.on{opacity:1}
+.rk-ny-box{position:relative;width:100%;max-width:400px;padding:28px 24px 22px;border-radius:24px;background:var(--bg,#14181d);color:var(--ink,#fff);border:1px solid var(--line,rgba(255,255,255,.12));box-shadow:0 24px 60px -20px rgba(0,0,0,.6);text-align:center;transform:translateY(12px) scale(.97);transition:transform .3s ease;box-sizing:border-box;font-family:"Manrope",system-ui,sans-serif}
+.rk-ny-box *{box-sizing:border-box}
+.rk-ny.on .rk-ny-box{transform:none}
+.rk-ny-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.7;cursor:pointer;display:grid;place-items:center;padding:0}
+.rk-ny-x:hover{opacity:1;background:rgba(127,127,127,.15)}
+.rk-ny-ic{font-size:34px;line-height:1;margin-bottom:10px}
+.rk-ny-t{margin:0 0 16px;font-family:var(--head,"Unbounded",system-ui,sans-serif);font-size:20px;font-weight:700;line-height:1.25}
+.rk-ny-l{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;text-align:left}
+.rk-ny-l li{display:flex;gap:12px;align-items:baseline;padding:12px 14px;border-radius:14px;background:rgba(127,127,127,.1);font-size:15px;line-height:1.35}
+.rk-ny-l b{flex:none;min-width:92px;color:var(--red,#ff4b3e)}
+.rk-ny-ok{width:100%;height:48px;border:0;border-radius:14px;background:var(--red,#ff4b3e);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.rk-ny-ok:focus:not(:focus-visible){outline:none}
+@media (prefers-reduced-motion:reduce){.rk-ny,.rk-ny-box{transition:none}}
+</style>
+<script>
+(function () {
+  var KEY = 'rkNY2027hours', END = Date.parse('2027-01-02T00:00:00+04:00');
+  var now = Date.now();
+  if (now >= END) return;
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  var ar = document.querySelector('#allrecords');
+  if (ar && ar.dataset && ar.dataset.tildaMode === 'edit') return;
+  /* сегодняшняя дата по Саратову (UTC+4) */
+  var d = new Date(now + 4 * 3600e3), day = d.getUTCMonth() === 0 ? 100 + d.getUTCDate() : d.getUTCDate();
+  var r31 = day === 31 ? 'Сегодня' : '31 декабря', r1 = day === 101 ? 'Сегодня' : '1 января';
+  function show() {
+    if (document.querySelector('.rk-ny')) return;
+    var w = document.createElement('div');
+    w.className = 'rk-ny'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Режим работы в праздники');
+    w.innerHTML = '<div class="rk-ny-box"><button class="rk-ny-x" type="button" aria-label="Закрыть">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="rk-ny-ic">🎄</div><p class="rk-ny-t">Режим работы в праздники</p>' +
+      '<ul class="rk-ny-l"><li><b>' + r31 + '</b><span>работаем до 19:00</span></li>' +
+      '<li><b>' + r1 + '</b><span>выходной</span></li>' +
+      '<li><b>Со 2 января</b><span>в обычном режиме</span></li></ul>' +
+      '<button class="rk-ny-ok" type="button">Понятно</button></div>';
+    document.body.appendChild(w);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('on'); }); });
+    function close() {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      w.classList.remove('on'); document.removeEventListener('keydown', esc);
+      setTimeout(function () { w.remove(); }, 300);
+    }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('.rk-ny-x,.rk-ny-ok')) close(); });
+    document.addEventListener('keydown', esc);
+  }
+  function start() { setTimeout(show, 1600); }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
