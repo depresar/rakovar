@@ -198,3 +198,27 @@
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();
 </script>
+<!-- Раковар64: красная строка «доставка на стопе» сверху сайта (сама пропадёт 1 января 2027 в 00:00 по Саратову) -->
+<style>
+.rk-stop{position:fixed;left:0;right:0;top:0;z-index:60;height:var(--rk-stop-h);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;background:linear-gradient(90deg,#b8140f,#d42a20 50%,#b8140f);color:#fff4af;font:700 15px/1.2 "Manrope",system-ui,sans-serif;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.rk-stop i{flex:none;width:9px;height:9px;border-radius:50%;background:#fff4af;animation:rkStopDot 1.6s ease-in-out infinite}
+@keyframes rkStopDot{50%{opacity:.25}}
+html.rk-has-stop{--rk-stop-h:40px}
+html.rk-has-stop body{padding-top:var(--rk-stop-h)!important}
+html.rk-has-stop .rk-header .hdr.is-fixed{top:var(--rk-stop-h)!important}
+@media (max-width:760px){html.rk-has-stop{--rk-stop-h:32px}.rk-stop{font-size:13px;gap:8px;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.rk-stop i{animation:none}}
+</style>
+<script>
+(function () {
+  if (Date.now() >= Date.parse('2027-01-01T00:00:00+04:00')) return;
+  document.documentElement.classList.add('rk-has-stop');
+  function add() {
+    if (document.querySelector('.rk-stop')) return;
+    var b = document.createElement('div'); b.className = 'rk-stop'; b.setAttribute('role', 'status');
+    b.innerHTML = '<i></i><span>🚚 29, 30 и 31 декабря доставка временно на стопе</span>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
+</script>
